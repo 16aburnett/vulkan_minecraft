@@ -6,6 +6,7 @@
 namespace vox {
 
 FirstApp::FirstApp() {
+    loadModels();
     createPipelineLayout();
     createPipeline();
     createCommandBuffers();
@@ -23,6 +24,52 @@ void FirstApp::run() {
 
     // Wait for the device to finish all operations before exiting to ensure proper cleanup.
     vkDeviceWaitIdle(device.device());
+}
+
+VoxModel::Vertex midpoint(const VoxModel::Vertex& a, const VoxModel::Vertex& b) {
+    return {{(a.position[0] + b.position[0]) / 2.0f, (a.position[1] + b.position[1]) / 2.0f}};
+}
+
+void generateSierpinskiTriangleVertices(int depth, std::vector<VoxModel::Vertex>& vertices) {
+    if (depth == 0) {
+        return;
+    }
+
+    std::vector<VoxModel::Vertex> newVertices;
+    for (int i = static_cast<int>(vertices.size()) - 3; i >= 0; i -= 3) {
+        const auto& a = vertices[i];
+        const auto& b = vertices[i + 1];
+        const auto& c = vertices[i + 2];
+
+        auto ab = midpoint(a, b);
+        auto bc = midpoint(b, c);
+        auto ca = midpoint(c, a);
+
+        newVertices.push_back(a);
+        newVertices.push_back(ab);
+        newVertices.push_back(ca);
+
+        newVertices.push_back(b);
+        newVertices.push_back(bc);
+        newVertices.push_back(ab);
+
+        newVertices.push_back(c);
+        newVertices.push_back(ca);
+        newVertices.push_back(bc);
+    }
+
+    vertices = std::move(newVertices);
+    generateSierpinskiTriangleVertices(depth - 1, vertices);
+}
+
+void FirstApp::loadModels() {
+    std::vector<VoxModel::Vertex> vertices = {
+        {{0.0f, -0.5f}},
+        {{0.5f, 0.5f}},
+        {{-0.5f, 0.5f}}
+    };
+    generateSierpinskiTriangleVertices(6, vertices);
+    model = std::make_unique<VoxModel>(device, vertices);
 }
 
 void FirstApp::createPipelineLayout() {
@@ -93,7 +140,8 @@ void FirstApp::createCommandBuffers() {
 
         vkCmdBeginRenderPass(commandBuffers[i], &renderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
         pipeline->bind(commandBuffers[i]);
-        vkCmdDraw(commandBuffers[i], 3, 1, 0, 0);
+        model->bind(commandBuffers[i]);
+        model->draw(commandBuffers[i]);
         vkCmdEndRenderPass(commandBuffers[i]);
 
         if (vkEndCommandBuffer(commandBuffers[i]) != VK_SUCCESS) {
