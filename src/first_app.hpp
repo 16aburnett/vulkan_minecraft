@@ -29,11 +29,14 @@ private:
     void createPipelineLayout();
     void createPipeline();
     void createCommandBuffers();
+    void freeCommandBuffers();
     void drawFrame();
+    void recreateSwapChain();
+    void recordCommandBuffer(int imageIndex);
 
     VoxWindow window{WIDTH, HEIGHT, "Vox Window"};
     VoxDevice device{window};
-    VoxSwapChain swapChain{device, window.getExtent()};
+    std::unique_ptr<VoxSwapChain> swapChain;
     std::unique_ptr<VoxPipeline> pipeline;
     VkPipelineLayout pipelineLayout;
     std::vector<VkCommandBuffer> commandBuffers;

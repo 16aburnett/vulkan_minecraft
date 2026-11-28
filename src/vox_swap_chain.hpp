@@ -6,6 +6,7 @@
 #include <vulkan/vulkan.h>
 
 // std lib headers
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -16,6 +17,7 @@ class VoxSwapChain {
   static constexpr int MAX_FRAMES_IN_FLIGHT = 2;
 
   VoxSwapChain(VoxDevice &deviceRef, VkExtent2D windowExtent);
+  VoxSwapChain(VoxDevice &deviceRef, VkExtent2D windowExtent, std::shared_ptr<VoxSwapChain> previous);
   ~VoxSwapChain();
 
   VoxSwapChain(const VoxSwapChain &) = delete;
@@ -39,6 +41,7 @@ class VoxSwapChain {
   VkResult submitCommandBuffers(const VkCommandBuffer *buffers, uint32_t *imageIndex);
 
  private:
+  void init();
   void createSwapChain();
   void createImageViews();
   void createDepthResources();
@@ -69,6 +72,7 @@ class VoxSwapChain {
   VkExtent2D windowExtent;
 
   VkSwapchainKHR swapChain;
+  std::shared_ptr<VoxSwapChain> oldSwapChain;
 
   std::vector<VkSemaphore> imageAvailableSemaphores;
   std::vector<VkSemaphore> renderFinishedSemaphores;

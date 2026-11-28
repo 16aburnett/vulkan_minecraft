@@ -19,14 +19,18 @@ public:
     bool shouldClose() { return glfwWindowShouldClose(window); }
 
     VkExtent2D getExtent() { return {static_cast<uint32_t>(width), static_cast<uint32_t>(height)}; }
+    bool wasResized() const { return wasFrameBufferResized; }
+    void resetResizeFlag() { wasFrameBufferResized = false; }
 
     void createWindowSurface(VkInstance instance, VkSurfaceKHR* surface);
 
 private:
+    static void framebufferResizeCallback(GLFWwindow* window, int width, int height);
     void initWindow();
 
-    const int width;
-    const int height;
+    int width;
+    int height;
+    bool wasFrameBufferResized = false;
 
     std::string windowName;
     GLFWwindow* window;
