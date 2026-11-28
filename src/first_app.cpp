@@ -3,6 +3,7 @@
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
+#include <glm/gtc/constants.hpp>
 
 #include <array>
 #include <stdexcept>
@@ -17,12 +18,13 @@ namespace vox {
 // Most common use case is to pass transformation matrices or other small pieces of frequently changing data to shaders.
 // Note: The color member is aligned to 16 bytes to satisfy Vulkan's std140 layout requirements for push constants.
 struct SimplePushConstantData {
+    glm::mat2 transform{1.0f};
     glm::vec2 offset;
     alignas(16) glm::vec3 color;
 };
 
 FirstApp::FirstApp() {
-    loadModels();
+    loadGameObjects();
     createPipelineLayout();
     recreateSwapChain();
     createCommandBuffers();
@@ -78,14 +80,21 @@ void generateSierpinskiTriangleVertices(int depth, std::vector<VoxModel::Vertex>
     generateSierpinskiTriangleVertices(depth - 1, vertices);
 }
 
-void FirstApp::loadModels() {
+void FirstApp::loadGameObjects() {
     std::vector<VoxModel::Vertex> vertices = {
         {{ 0.0f, -0.5f}, {1.0f, 0.0f, 0.0f}},
         {{ 0.5f,  0.5f}, {0.0f, 1.0f, 0.0f}},
         {{-0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}}
     };
     generateSierpinskiTriangleVertices(5, vertices);
-    model = std::make_unique<VoxModel>(device, vertices);
+    auto model = std::make_shared<VoxModel>(device, vertices);
+    VoxGameObject triangle = VoxGameObject::createGameObject();
+    triangle.model = model;
+    triangle.color = {1.0f, 1.0f, 1.0f};
+    triangle.transform2d.translation = {0.2f, 0.0f};
+    triangle.transform2d.scale = {2.0f, 0.5f};
+    triangle.transform2d.rotation = 0.25f * glm::two_pi<float>();
+    gameObjects.push_back(std::move(triangle));
 }
 
 void FirstApp::createPipelineLayout() {
@@ -177,9 +186,6 @@ void FirstApp::freeCommandBuffers() {
 }
 
 void FirstApp::recordCommandBuffer(int imageIndex) {
-    static int frame = 0;
-    frame = (frame + 1) % 1000;
-
     VkCommandBufferBeginInfo beginInfo{};
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
@@ -215,30 +221,35 @@ void FirstApp::recordCommandBuffer(int imageIndex) {
     scissor.extent = swapChain->getSwapChainExtent();
     vkCmdSetScissor(commandBuffers[imageIndex], 0, 1, &scissor);
 
-    pipeline->bind(commandBuffers[imageIndex]);
-    model->bind(commandBuffers[imageIndex]);
+    renderGameObjects(commandBuffers[imageIndex]);
 
-    // Draw the same model 4 times with different offsets and colors
-    for (int j = 0; j < 4; j++) {
+    vkCmdEndRenderPass(commandBuffers[imageIndex]);
+
+    if (vkEndCommandBuffer(commandBuffers[imageIndex]) != VK_SUCCESS) {
+        throw std::runtime_error("Failed to record command buffer!");
+    }
+}
+
+void FirstApp::renderGameObjects(VkCommandBuffer commandBuffer) {
+    pipeline->bind(commandBuffer);
+
+    for (auto &gameObject : gameObjects) {
+        gameObject.transform2d.rotation = glm::mod(gameObject.transform2d.rotation + 0.001f, glm::two_pi<float>());
         SimplePushConstantData push{};
-        push.offset = glm::vec2(j * 0.05f, j * -0.05f);
-        const float colorOffset = 0.1f;
-        push.color = glm::vec3(j * colorOffset, j * colorOffset, j * colorOffset);
+        push.offset = gameObject.transform2d.translation;
+        push.color = gameObject.color;
+        push.transform = gameObject.transform2d.mat2();
+
         vkCmdPushConstants(
-            commandBuffers[imageIndex],
+            commandBuffer,
             pipelineLayout,
             VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
             0,
             sizeof(SimplePushConstantData),
             &push
         );
-        model->draw(commandBuffers[imageIndex]);
-    }
-
-    vkCmdEndRenderPass(commandBuffers[imageIndex]);
-
-    if (vkEndCommandBuffer(commandBuffers[imageIndex]) != VK_SUCCESS) {
-        throw std::runtime_error("Failed to record command buffer!");
+        gameObject.model->bind(commandBuffer);
+        gameObject.model->draw(commandBuffer);
     }
 }
 
