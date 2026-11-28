@@ -27,7 +27,7 @@ void FirstApp::run() {
 }
 
 VoxModel::Vertex midpoint(const VoxModel::Vertex& a, const VoxModel::Vertex& b) {
-    return {{(a.position[0] + b.position[0]) / 2.0f, (a.position[1] + b.position[1]) / 2.0f}};
+    return {{(a.position[0] + b.position[0]) / 2.0f, (a.position[1] + b.position[1]) / 2.0f}, {(a.color[0] + b.color[0]) / 2.0f, (a.color[1] + b.color[1]) / 2.0f, (a.color[2] + b.color[2]) / 2.0f}};
 }
 
 void generateSierpinskiTriangleVertices(int depth, std::vector<VoxModel::Vertex>& vertices) {
@@ -64,9 +64,9 @@ void generateSierpinskiTriangleVertices(int depth, std::vector<VoxModel::Vertex>
 
 void FirstApp::loadModels() {
     std::vector<VoxModel::Vertex> vertices = {
-        {{0.0f, -0.5f}},
-        {{0.5f, 0.5f}},
-        {{-0.5f, 0.5f}}
+        {{ 0.0f, -0.5f}, {1.0f, 0.0f, 0.0f}},
+        {{ 0.5f,  0.5f}, {0.0f, 1.0f, 0.0f}},
+        {{-0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}}
     };
     generateSierpinskiTriangleVertices(6, vertices);
     model = std::make_unique<VoxModel>(device, vertices);
