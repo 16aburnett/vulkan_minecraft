@@ -1,0 +1,19 @@
+{
+    // clangd gives accurate IntelliSense by reading build/compile_commands.json
+    // (generated automatically by CMAKE_EXPORT_COMPILE_COMMANDS in CMakeLists.txt).
+    "clangd.arguments": [
+        "--compile-commands-dir=build",
+        "--background-index",
+        "--header-insertion=never"
+    ],
+
+    // CMake Tools: build with the MSYS2 UCRT64 toolchain + Ninja generator.
+    "cmake.generator": "Ninja",
+    "cmake.configureOnOpen": true,
+    "cmake.environment": {
+        "MSYSTEM": "UCRT64"
+    },
+    "cmake.additionalKits": [
+        "${workspaceFolder}/.vscode/cmake-kits.json"
+    ]
+}

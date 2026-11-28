@@ -1,0 +1,9 @@
+# Build output
+build/
+
+# Compiled shaders (generated from .vert/.frag sources by CMake)
+shaders/*.spv
+
+# Editor/tooling
+.cache/
+compile_commands.json

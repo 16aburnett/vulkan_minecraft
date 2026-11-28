@@ -1,0 +1,23 @@
+CompileFlags:
+  CompilationDatabase: build
+  Add:
+    # Without this, clangd parses headers for its native MSVC target instead
+    # of MinGW, which trips up GNU-style attribute macros (e.g. __MINGW_GNU_PRINTF
+    # in stdio.h) and produces bogus parse errors in system headers.
+    - --target=x86_64-w64-mingw32
+    # The g++ "query driver" probe clangd normally uses to auto-discover these
+    # doesn't work reliably when clangd is spawned from VS Code's extension
+    # host on Windows, so the MSYS2 UCRT64 GCC 16.2.0 system headers are
+    # listed explicitly here instead.
+    - -isystem
+    - C:/msys64/ucrt64/include/c++/16.2.0
+    - -isystem
+    - C:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32
+    - -isystem
+    - C:/msys64/ucrt64/include/c++/16.2.0/backward
+    - -isystem
+    - C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include
+    - -isystem
+    - C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include-fixed
+    - -isystem
+    - C:/msys64/ucrt64/include
