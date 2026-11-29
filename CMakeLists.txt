@@ -26,6 +26,7 @@ add_executable(first_app
     src/vox_model.cpp
     src/vox_renderer.cpp
     src/simple_render_system.cpp
+    src/vox_camera.cpp
 )
 target_link_libraries(first_app PRIVATE Vulkan::Vulkan glfw glm::glm)
 

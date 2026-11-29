@@ -18,11 +18,20 @@ FirstApp::~FirstApp() {}
 
 void FirstApp::run() {
     SimpleRenderSystem simpleRenderSystem{device, renderer.getSwapChainRenderPass()};
+    VoxCamera camera{};
+    camera.setOrthographicProjection(-1, 1, -1, 1, -1, 1);
+
     while (!window.shouldClose()) {
         glfwPollEvents();
+
+        // Update the camera's projection based on the current aspect ratio.
+        // This prevents distortion of the scene when the window's aspect ratio changes (e.g., when resizing the window)
+        float aspectRatio = renderer.getAspectRatio();
+        camera.setPerspectiveProjection(glm::radians(50.f), aspectRatio, 0.1f, 10.f);
+
         if (auto commandBuffer = renderer.beginFrame()) {
             renderer.beginSwapChainRenderPass(commandBuffer);
-            simpleRenderSystem.renderGameObjects(commandBuffer, gameObjects);
+            simpleRenderSystem.renderGameObjects(commandBuffer, gameObjects, camera);
             renderer.endSwapChainRenderPass(commandBuffer);
             renderer.endFrame();
         }
@@ -31,42 +40,6 @@ void FirstApp::run() {
     // Wait for the device to finish all operations before exiting to ensure proper cleanup.
     vkDeviceWaitIdle(device.device());
 }
-
-// VoxModel::Vertex midpoint(const VoxModel::Vertex& a, const VoxModel::Vertex& b) {
-//     return {{(a.position[0] + b.position[0]) / 2.0f, (a.position[1] + b.position[1]) / 2.0f}, {(a.color[0] + b.color[0]) / 2.0f, (a.color[1] + b.color[1]) / 2.0f, (a.color[2] + b.color[2]) / 2.0f}};
-// }
-
-// void generateSierpinskiTriangleVertices(int depth, std::vector<VoxModel::Vertex>& vertices) {
-//     if (depth == 0) {
-//         return;
-//     }
-
-//     std::vector<VoxModel::Vertex> newVertices;
-//     for (int i = static_cast<int>(vertices.size()) - 3; i >= 0; i -= 3) {
-//         const auto& a = vertices[i];
-//         const auto& b = vertices[i + 1];
-//         const auto& c = vertices[i + 2];
-
-//         auto ab = midpoint(a, b);
-//         auto bc = midpoint(b, c);
-//         auto ca = midpoint(c, a);
-
-//         newVertices.push_back(a);
-//         newVertices.push_back(ab);
-//         newVertices.push_back(ca);
-
-//         newVertices.push_back(b);
-//         newVertices.push_back(bc);
-//         newVertices.push_back(ab);
-
-//         newVertices.push_back(c);
-//         newVertices.push_back(ca);
-//         newVertices.push_back(bc);
-//     }
-
-//     vertices = std::move(newVertices);
-//     generateSierpinskiTriangleVertices(depth - 1, vertices);
-// }
 
 // temporary helper function, creates a 1x1x1 cube centered at offset
 std::unique_ptr<VoxModel> createCubeModel(VoxDevice& device, glm::vec3 offset) {
@@ -133,7 +106,7 @@ void FirstApp::loadGameObjects() {
     VoxGameObject cubeObject = VoxGameObject::createGameObject();
     cubeObject.model = cube;
     cubeObject.color = {1.0f, 1.0f, 1.0f};
-    cubeObject.transform.translation = {0.0f, 0.0f, 0.5f};
+    cubeObject.transform.translation = {0.0f, 0.0f, 2.5f};
     cubeObject.transform.scale = {0.5f, 0.5f, 0.5f};
     gameObjects.push_back(std::move(cubeObject));
 }
