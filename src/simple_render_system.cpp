@@ -17,8 +17,7 @@ namespace vox {
 // Most common use case is to pass transformation matrices or other small pieces of frequently changing data to shaders.
 // Note: The color member is aligned to 16 bytes to satisfy Vulkan's std140 layout requirements for push constants.
 struct SimplePushConstantData {
-    glm::mat2 transform{1.0f};
-    glm::vec2 offset;
+    glm::mat4 transform{1.0f};
     alignas(16) glm::vec3 color;
 };
 
@@ -72,11 +71,11 @@ void SimpleRenderSystem::renderGameObjects(VkCommandBuffer commandBuffer, std::v
     pipeline->bind(commandBuffer);
 
     for (auto &gameObject : gameObjects) {
-        gameObject.transform2d.rotation = glm::mod(gameObject.transform2d.rotation + 0.001f, glm::two_pi<float>());
+        gameObject.transform.rotation.y = glm::mod(gameObject.transform.rotation.y + 0.001f, glm::two_pi<float>());
+        gameObject.transform.rotation.x = glm::mod(gameObject.transform.rotation.x + 0.0005f, glm::two_pi<float>());
         SimplePushConstantData push{};
-        push.offset = gameObject.transform2d.translation;
+        push.transform = gameObject.transform.mat4();
         push.color = gameObject.color;
-        push.transform = gameObject.transform2d.mat2();
 
         vkCmdPushConstants(
             commandBuffer,
