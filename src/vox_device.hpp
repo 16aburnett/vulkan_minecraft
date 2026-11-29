@@ -3,7 +3,6 @@
 #include "vox_window.hpp"
 
 // std lib headers
-#include <string>
 #include <vector>
 
 namespace vox {

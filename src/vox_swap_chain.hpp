@@ -7,7 +7,6 @@
 
 // std lib headers
 #include <memory>
-#include <string>
 #include <vector>
 
 namespace vox {
@@ -40,6 +39,11 @@ class VoxSwapChain {
   VkResult acquireNextImage(uint32_t *imageIndex);
   VkResult submitCommandBuffers(const VkCommandBuffer *buffers, uint32_t *imageIndex);
 
+  bool compareSwapFormats(const VoxSwapChain &swapChain) const {
+    return swapChainImageFormat == swapChain.swapChainImageFormat &&
+           swapChainDepthFormat == swapChain.swapChainDepthFormat;
+  }
+
  private:
   void init();
   void createSwapChain();
@@ -57,6 +61,7 @@ class VoxSwapChain {
   VkExtent2D chooseSwapExtent(const VkSurfaceCapabilitiesKHR &capabilities);
 
   VkFormat swapChainImageFormat;
+  VkFormat swapChainDepthFormat;
   VkExtent2D swapChainExtent;
 
   std::vector<VkFramebuffer> swapChainFramebuffers;
