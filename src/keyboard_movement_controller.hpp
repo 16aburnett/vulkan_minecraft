@@ -1,7 +1,6 @@
 #pragma once
 
 #include "vox_game_object.hpp"
-#include "vox_window.hpp"
 
 namespace vox {
 

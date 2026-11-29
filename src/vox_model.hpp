@@ -19,7 +19,14 @@ public:
         static std::vector<VkVertexInputAttributeDescription> getAttributeDescriptions();
     };
 
-    VoxModel(VoxDevice& device, const std::vector<Vertex>& vertices);
+    struct Builder {
+        std::vector<Vertex> vertices{};
+        // Using uint32 which gives 4 billion possible indices
+        // Decrease this if you don't need that many indices to save memory
+        std::vector<uint32_t> indices{};
+    };
+
+    VoxModel(VoxDevice& device, const VoxModel::Builder& builder);
     ~VoxModel();
 
     VoxModel(const VoxModel&) = delete;
@@ -27,11 +34,22 @@ public:
 
     void bind(VkCommandBuffer commandBuffer);
     void draw(VkCommandBuffer commandBuffer);
+
+    uint32_t getVertexCount() const { return vertexCount; }
+    uint32_t getIndexCount() const { return indexCount; }
+
 private:
     void createVertexBuffer(const std::vector<Vertex>& vertices);
+    void createIndexBuffer(const std::vector<uint32_t>& indices);
+
     VoxDevice& device;
     VkBuffer vertexBuffer;
     VkDeviceMemory vertexBufferMemory;
     uint32_t vertexCount;
+
+    bool hasIndexBuffer{false};
+    VkBuffer indexBuffer;
+    VkDeviceMemory indexBufferMemory;
+    uint32_t indexCount;
 };
 }
