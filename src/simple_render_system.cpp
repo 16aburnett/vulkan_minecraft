@@ -73,8 +73,6 @@ void SimpleRenderSystem::renderGameObjects(VkCommandBuffer commandBuffer, std::v
     auto projectionView = camera.getProjection() * camera.getView();
 
     for (auto &gameObject : gameObjects) {
-        gameObject.transform.rotation.y = glm::mod(gameObject.transform.rotation.y + 0.001f, glm::two_pi<float>());
-        gameObject.transform.rotation.x = glm::mod(gameObject.transform.rotation.x + 0.0005f, glm::two_pi<float>());
         SimplePushConstantData push{};
         // FIXME: Typically the shader on the GPU should multiply the projection and model matrices, not the CPU.
         push.transform = projectionView * gameObject.transform.mat4();
