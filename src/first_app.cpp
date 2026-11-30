@@ -111,18 +111,20 @@ std::unique_ptr<VoxModel> createCubeModel(VoxDevice& device, glm::vec3 offset) {
 }
 
 void FirstApp::loadGameObjects() {
-    std::shared_ptr<VoxModel> cube = createCubeModel(device, {0.0f, 0.0f, 0.0f});
+    // std::shared_ptr<VoxModel> cube = createCubeModel(device, {0.0f, 0.0f, 0.0f});
 
-    std::cout << "Cube model created" << std::endl;
-    std::cout << "  Vertex count: " << cube->getVertexCount() << std::endl;
-    std::cout << "  Index count: " << cube->getIndexCount() << std::endl;
+    std::shared_ptr<VoxModel> model = VoxModel::createModelFromFile(device, "models/smooth_vase.obj");
 
-    VoxGameObject cubeObject = VoxGameObject::createGameObject();
-    cubeObject.model = cube;
-    cubeObject.color = {1.0f, 1.0f, 1.0f};
-    cubeObject.transform.translation = {0.0f, 0.0f, 2.5f};
-    cubeObject.transform.scale = {0.5f, 0.5f, 0.5f};
-    gameObjects.push_back(std::move(cubeObject));
+    std::cout << "Model created" << std::endl;
+    std::cout << "  Vertex count: " << model->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << model->getIndexCount() << std::endl;
+
+    VoxGameObject gameObject = VoxGameObject::createGameObject();
+    gameObject.model = model;
+    gameObject.color = {1.0f, 1.0f, 1.0f};
+    gameObject.transform.translation = {0.0f, 0.0f, 2.5f};
+    gameObject.transform.scale = glm::vec3{3.f};
+    gameObjects.push_back(std::move(gameObject));
 }
 
 } // namespace vox

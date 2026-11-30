@@ -9,6 +9,15 @@ find_package(Vulkan REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 
+# ---- Vendored header-only dependencies ----
+# tinyobjloader isn't packaged in MSYS2's pacman repos, so it's vendored directly
+# as a single header in external/ instead of relying on a package manager.
+add_library(tinyobjloader INTERFACE)
+# SYSTEM marks this as a system include dir (-isystem instead of -I), which
+# suppresses compiler warnings originating from this third-party header while
+# still warning normally on our own code that includes it.
+target_include_directories(tinyobjloader SYSTEM INTERFACE "${CMAKE_SOURCE_DIR}/external/tinyobjloader")
+
 # ---- Sanity check ----
 
 add_executable(sanity_check src/sanity_check.cpp)
@@ -29,7 +38,7 @@ add_executable(first_app
     src/vox_camera.cpp
     src/keyboard_movement_controller.cpp
 )
-target_link_libraries(first_app PRIVATE Vulkan::Vulkan glfw glm::glm)
+target_link_libraries(first_app PRIVATE Vulkan::Vulkan glfw glm::glm tinyobjloader)
 
 # ---- Shader compilation (GLSL -> SPIR-V) ----
 # find_package(Vulkan) locates glslc for us; Vulkan_GLSLC_EXECUTABLE is set

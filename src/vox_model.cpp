@@ -1,5 +1,27 @@
 #include "vox_model.hpp"
 
+#include "vox_utils.hpp"
+
+// tiny_obj_loader.h is a single-header library; the implementation must be
+// compiled exactly once, which TINYOBJLOADER_IMPLEMENTATION controls here.
+#define TINYOBJLOADER_IMPLEMENTATION
+#include <tiny_obj_loader.h>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/hash.hpp>
+
+#include <unordered_map>
+
+namespace std {
+template <>
+struct hash<vox::VoxModel::Vertex> {
+    size_t operator()(const vox::VoxModel::Vertex& vertex) const {
+        size_t seed = 0;
+        vox::hashCombine(seed, vertex.position, vertex.color, vertex.normal, vertex.uv);
+        return seed;
+    }
+};
+} // namespace std
+
 namespace vox {
 
 VoxModel::VoxModel(VoxDevice& device, const VoxModel::Builder& builder) : device(device) {
@@ -93,6 +115,12 @@ void VoxModel::createIndexBuffer(const std::vector<uint32_t>& indices) {
     vkFreeMemory(device.device(), stagingBufferMemory, nullptr);
 }
 
+std::unique_ptr<VoxModel> VoxModel::createModelFromFile(VoxDevice& device, const std::string& filepath) {
+    Builder builder;
+    builder.loadModel(filepath);
+    return std::make_unique<VoxModel>(device, builder);
+}
+
 void VoxModel::bind(VkCommandBuffer commandBuffer) {
     VkBuffer buffers[] = {vertexBuffer};
     VkDeviceSize offsets[] = {0};
@@ -134,6 +162,72 @@ std::vector<VkVertexInputAttributeDescription> VoxModel::Vertex::getAttributeDes
     attributeDescriptions[1].offset = offsetof(Vertex, color);
 
     return attributeDescriptions;
+}
+
+// === VoxModel::Builder ==========================================================================
+
+void VoxModel::Builder::loadModel(const std::string& filepath) {
+    tinyobj::attrib_t attrib;
+    std::vector<tinyobj::shape_t> shapes;
+    std::vector<tinyobj::material_t> materials;
+    std::string warn, err;
+
+    if (!tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, filepath.c_str())) {
+        throw std::runtime_error(warn + err);
+    }
+
+    vertices.clear();
+    indices.clear();
+
+    // Keeps track of the vertices already added to the builder.vertices
+    // And this stores the position where the vertex was originally added in the vertices vector.
+    // This is used for building the index buffer and eliminating duplicate vertices.
+    std::unordered_map<Vertex, uint32_t> uniqueVertices{};
+    for (const auto& shape : shapes) {
+        for (const auto& index : shape.mesh.indices) {
+            Vertex vertex{};
+            if (index.vertex_index >= 0) {
+                vertex.position = {
+                    attrib.vertices[3 * index.vertex_index + 0],
+                    attrib.vertices[3 * index.vertex_index + 1],
+                    attrib.vertices[3 * index.vertex_index + 2]
+                };
+
+                // .obj does not support colors
+                // But tinyobj supports vertex colors if they are present in the .obj file
+                auto colorIndex = index.vertex_index;
+                if (colorIndex >= 0) {
+                    vertex.color = {
+                        attrib.colors[3 * colorIndex + 0],
+                        attrib.colors[3 * colorIndex + 1],
+                        attrib.colors[3 * colorIndex + 2]
+                    };
+                }
+                // If no color is specified in the .obj file, default to white
+                else {
+                    vertex.color = {1.0f, 1.0f, 1.0f};
+                }
+            }
+            if (index.normal_index >= 0) {
+                vertex.normal = {
+                    attrib.normals[3 * index.normal_index + 0],
+                    attrib.normals[3 * index.normal_index + 1],
+                    attrib.normals[3 * index.normal_index + 2]
+                };
+            }
+            if (index.texcoord_index >= 0) {
+                vertex.uv = {
+                    attrib.texcoords[2 * index.texcoord_index + 0],
+                    attrib.texcoords[2 * index.texcoord_index + 1]
+                };
+            }
+            if (uniqueVertices.count(vertex) == 0) {
+                uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
+                vertices.push_back(vertex);
+            }
+            indices.push_back(uniqueVertices[vertex]);
+        }
+    }
 }
 
 } // namespace vox
