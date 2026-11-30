@@ -147,20 +147,11 @@ std::vector<VkVertexInputBindingDescription> VoxModel::Vertex::getBindingDescrip
 }
 
 std::vector<VkVertexInputAttributeDescription> VoxModel::Vertex::getAttributeDescriptions() {
-    std::vector<VkVertexInputAttributeDescription> attributeDescriptions(2);
-
-    // Position attribute description
-    attributeDescriptions[0].binding = 0;
-    attributeDescriptions[0].location = 0;
-    attributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT;
-    attributeDescriptions[0].offset = offsetof(Vertex, position);
-
-    // Color attribute description
-    attributeDescriptions[1].binding = 0;
-    attributeDescriptions[1].location = 1;
-    attributeDescriptions[1].format = VK_FORMAT_R32G32B32_SFLOAT;
-    attributeDescriptions[1].offset = offsetof(Vertex, color);
-
+    std::vector<VkVertexInputAttributeDescription> attributeDescriptions{};
+    attributeDescriptions.push_back({0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, position)});
+    attributeDescriptions.push_back({1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, color)});
+    attributeDescriptions.push_back({2, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, normal)});
+    attributeDescriptions.push_back({3, 0, VK_FORMAT_R32G32_SFLOAT   , offsetof(Vertex, uv)});
     return attributeDescriptions;
 }
 
@@ -192,21 +183,13 @@ void VoxModel::Builder::loadModel(const std::string& filepath) {
                     attrib.vertices[3 * index.vertex_index + 1],
                     attrib.vertices[3 * index.vertex_index + 2]
                 };
-
-                // .obj does not support colors
-                // But tinyobj supports vertex colors if they are present in the .obj file
-                auto colorIndex = index.vertex_index;
-                if (colorIndex >= 0) {
-                    vertex.color = {
-                        attrib.colors[3 * colorIndex + 0],
-                        attrib.colors[3 * colorIndex + 1],
-                        attrib.colors[3 * colorIndex + 2]
-                    };
-                }
-                // If no color is specified in the .obj file, default to white
-                else {
-                    vertex.color = {1.0f, 1.0f, 1.0f};
-                }
+                // .obj does not support vertex colors by default, but tinyobjloader can read them if present.
+                // If the .obj file does not contain vertex colors, it automatically defaults to white (1.0f, 1.0f, 1.0f)
+                vertex.color = {
+                    attrib.colors[3 * index.vertex_index + 0],
+                    attrib.colors[3 * index.vertex_index + 1],
+                    attrib.colors[3 * index.vertex_index + 2]
+                };
             }
             if (index.normal_index >= 0) {
                 vertex.normal = {

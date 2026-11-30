@@ -113,18 +113,32 @@ std::unique_ptr<VoxModel> createCubeModel(VoxDevice& device, glm::vec3 offset) {
 void FirstApp::loadGameObjects() {
     // std::shared_ptr<VoxModel> cube = createCubeModel(device, {0.0f, 0.0f, 0.0f});
 
-    std::shared_ptr<VoxModel> model = VoxModel::createModelFromFile(device, "models/smooth_vase.obj");
+    std::shared_ptr<VoxModel> smoothVaseModel = VoxModel::createModelFromFile(device, "models/smooth_vase.obj");
 
-    std::cout << "Model created" << std::endl;
-    std::cout << "  Vertex count: " << model->getVertexCount() << std::endl;
-    std::cout << "  Index count: " << model->getIndexCount() << std::endl;
+    std::cout << "Model created: smooth_vase.obj" << std::endl;
+    std::cout << "  Vertex count: " << smoothVaseModel->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << smoothVaseModel->getIndexCount() << std::endl;
 
     VoxGameObject gameObject = VoxGameObject::createGameObject();
-    gameObject.model = model;
+    gameObject.model = smoothVaseModel;
     gameObject.color = {1.0f, 1.0f, 1.0f};
-    gameObject.transform.translation = {0.0f, 0.0f, 2.5f};
-    gameObject.transform.scale = glm::vec3{3.f};
+    gameObject.transform.translation = {-0.5f, 0.5f, 2.5f};
+    gameObject.transform.scale = glm::vec3{3.f, 2.f, 3.f};
     gameObjects.push_back(std::move(gameObject));
+
+    
+    std::shared_ptr<VoxModel> flatVaseModel = VoxModel::createModelFromFile(device, "models/flat_vase.obj");
+
+    std::cout << "Model created: flat_vase.obj" << std::endl;
+    std::cout << "  Vertex count: " << flatVaseModel->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << flatVaseModel->getIndexCount() << std::endl;
+
+    VoxGameObject gameObject2 = VoxGameObject::createGameObject();
+    gameObject2.model = flatVaseModel;
+    gameObject2.color = {1.0f, 1.0f, 1.0f};
+    gameObject2.transform.translation = {0.5f, 0.5f, 2.5f};
+    gameObject2.transform.scale = glm::vec3{3.f, 2.f, 3.f};
+    gameObjects.push_back(std::move(gameObject2));
 }
 
 } // namespace vox

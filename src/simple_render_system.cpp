@@ -18,7 +18,8 @@ namespace vox {
 // Note: The color member is aligned to 16 bytes to satisfy Vulkan's std140 layout requirements for push constants.
 struct SimplePushConstantData {
     glm::mat4 transform{1.0f};
-    alignas(16) glm::vec3 color;
+    // Note: normalMatrix is mat3 but using mat4 for alignment purposes in push constants.
+    glm::mat4 normalMatrix{1.0f};
 };
 
 SimpleRenderSystem::SimpleRenderSystem(VoxDevice& dev, VkRenderPass renderPass) : device{dev} {
@@ -75,8 +76,10 @@ void SimpleRenderSystem::renderGameObjects(VkCommandBuffer commandBuffer, std::v
     for (auto &gameObject : gameObjects) {
         SimplePushConstantData push{};
         // FIXME: Typically the shader on the GPU should multiply the projection and model matrices, not the CPU.
-        push.transform = projectionView * gameObject.transform.mat4();
-        push.color = gameObject.color;
+        auto modelMatrix = gameObject.transform.mat4();
+        push.transform = projectionView * modelMatrix;
+        // Note: glm is automatically converting normalMatrix from mat3 to mat4 for push constant here.
+        push.normalMatrix = gameObject.transform.normalMatrix();
 
         vkCmdPushConstants(
             commandBuffer,
