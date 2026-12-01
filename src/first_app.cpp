@@ -2,19 +2,26 @@
 
 #include "simple_render_system.hpp"
 #include "keyboard_movement_controller.hpp"
-#include <iostream>
+#include "vox_buffer.hpp"
 
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
 
+#include <iostream>
 #include <chrono>
 
 // Maximum allowed frame time to prevent large jumps in movement due to low frame rates
 #define MAX_FRAME_TIME 0.1f
 
 namespace vox {
+
+// Read-only data for the shader pipeline
+struct GlobalUBO {
+    glm::mat4 projectionView{1.f};
+    glm::vec3 lightDirection{1.f, -3.f, -1.f};
+};
 
 FirstApp::FirstApp() {
     loadGameObjects();
@@ -23,6 +30,22 @@ FirstApp::FirstApp() {
 FirstApp::~FirstApp() {}
 
 void FirstApp::run() {
+
+    // MAX_FRAMES_IN_FLIGHT dictates how many frames can be processed simultaneously by the swap chain.
+    // We're using multiple uniform buffers, one for each frame in flight, to avoid synchronization issues.
+    std::vector<std::unique_ptr<VoxBuffer>> uboBuffers(VoxSwapChain::MAX_FRAMES_IN_FLIGHT);
+    for (size_t i = 0; i < uboBuffers.size(); i++) {
+        uboBuffers[i] = std::make_unique<VoxBuffer>(
+            device,
+            sizeof(GlobalUBO),
+            1,
+            VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
+            device.properties.limits.minUniformBufferOffsetAlignment
+        );
+        uboBuffers[i]->map();
+    }
+
     SimpleRenderSystem simpleRenderSystem{device, renderer.getSwapChainRenderPass()};
     VoxCamera camera{};
     camera.setViewTarget(glm::vec3(-1.f, -2.f, 2.f), glm::vec3(0.0f, 0.0f, 2.5f));
@@ -49,8 +72,23 @@ void FirstApp::run() {
         camera.setPerspectiveProjection(glm::radians(50.f), aspectRatio, 0.1f, 10.f);
 
         if (auto commandBuffer = renderer.beginFrame()) {
+            int frameIndex = renderer.getFrameIndex();
+            FrameInfo frameInfo{
+                frameIndex,
+                frameTime,
+                commandBuffer,
+                camera
+            };
+
+            // update
+            GlobalUBO ubo{};
+            ubo.projectionView = camera.getProjection() * camera.getView();
+            uboBuffers[frameIndex]->writeToIndex(&ubo, 0);
+            uboBuffers[frameIndex]->flushIndex(0);
+
+            // render
             renderer.beginSwapChainRenderPass(commandBuffer);
-            simpleRenderSystem.renderGameObjects(commandBuffer, gameObjects, camera);
+            simpleRenderSystem.renderGameObjects(frameInfo, gameObjects);
             renderer.endSwapChainRenderPass(commandBuffer);
             renderer.endFrame();
         }

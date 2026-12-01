@@ -1,5 +1,6 @@
 #pragma once
 
+#include "vox_buffer.hpp"
 #include "vox_device.hpp"
 
 #define GLM_FORCE_RADIANS
@@ -57,13 +58,10 @@ private:
     void createIndexBuffer(const std::vector<uint32_t>& indices);
 
     VoxDevice& device;
-    VkBuffer vertexBuffer;
-    VkDeviceMemory vertexBufferMemory;
+    std::unique_ptr<VoxBuffer> vertexBuffer;
     uint32_t vertexCount;
-
     bool hasIndexBuffer{false};
-    VkBuffer indexBuffer;
-    VkDeviceMemory indexBufferMemory;
+    std::unique_ptr<VoxBuffer> indexBuffer;
     uint32_t indexCount;
 };
 }

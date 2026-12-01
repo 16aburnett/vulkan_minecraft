@@ -68,10 +68,10 @@ void SimpleRenderSystem::createPipeline(VkRenderPass renderPass) {
         pipelineConfig);
 }
 
-void SimpleRenderSystem::renderGameObjects(VkCommandBuffer commandBuffer, std::vector<VoxGameObject>& gameObjects, const VoxCamera &camera) {
-    pipeline->bind(commandBuffer);
+void SimpleRenderSystem::renderGameObjects(FrameInfo &frameInfo, std::vector<VoxGameObject>& gameObjects) {
+    pipeline->bind(frameInfo.commandBuffer);
 
-    auto projectionView = camera.getProjection() * camera.getView();
+    auto projectionView = frameInfo.camera.getProjection() * frameInfo.camera.getView();
 
     for (auto &gameObject : gameObjects) {
         SimplePushConstantData push{};
@@ -82,15 +82,15 @@ void SimpleRenderSystem::renderGameObjects(VkCommandBuffer commandBuffer, std::v
         push.normalMatrix = gameObject.transform.normalMatrix();
 
         vkCmdPushConstants(
-            commandBuffer,
+            frameInfo.commandBuffer,
             pipelineLayout,
             VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
             0,
             sizeof(SimplePushConstantData),
             &push
         );
-        gameObject.model->bind(commandBuffer);
-        gameObject.model->draw(commandBuffer);
+        gameObject.model->bind(frameInfo.commandBuffer);
+        gameObject.model->draw(frameInfo.commandBuffer);
     }
 }
 

@@ -38,6 +38,7 @@ add_executable(first_app
     src/vox_camera.cpp
     src/keyboard_movement_controller.cpp
     src/vox_game_object.cpp
+    src/vox_buffer.cpp
 )
 target_link_libraries(first_app PRIVATE Vulkan::Vulkan glfw glm::glm tinyobjloader)
 

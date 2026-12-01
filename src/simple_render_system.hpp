@@ -4,6 +4,7 @@
 #include "vox_device.hpp"
 #include "vox_game_object.hpp"
 #include "vox_camera.hpp"
+#include "vox_frame_info.hpp"
 
 #include <memory>
 #include <vector>
@@ -17,7 +18,7 @@ public:
 
     SimpleRenderSystem(const SimpleRenderSystem &) = delete;
     SimpleRenderSystem &operator=(const SimpleRenderSystem &) = delete;
-    void renderGameObjects(VkCommandBuffer commandBuffer, std::vector<VoxGameObject> &gameObjects, const VoxCamera &camera);
+    void renderGameObjects(FrameInfo &frameInfo, std::vector<VoxGameObject> &gameObjects);
 
 private:
     void createPipelineLayout();
