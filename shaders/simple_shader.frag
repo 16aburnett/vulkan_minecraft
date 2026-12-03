@@ -7,14 +7,15 @@ layout(location = 2) in vec3 fragNormalWorldSpace;
 layout(location = 0) out vec4 outColor;
 
 layout(set = 0, binding = 0) uniform GlobalUbo {
-    mat4 projectionViewMatrix;
+    mat4 projection;
+    mat4 view;
     vec4 ambientLightColor; // w is intensity
     vec4 lightPosition; // w is unused
     vec4 lightColor; // w is intensity
 } ubo;
 
 layout(push_constant) uniform PushConstants {
-    mat4 modelMatrix; // projection * view * model
+    mat4 modelMatrix;
     mat4 normalMatrix;
 } pushConstants;
 

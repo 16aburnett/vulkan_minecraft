@@ -1,6 +1,7 @@
 #include "first_app.hpp"
 
-#include "simple_render_system.hpp"
+#include "systems/point_light_system.hpp"
+#include "systems/simple_render_system.hpp"
 #include "keyboard_movement_controller.hpp"
 #include "vox_buffer.hpp"
 
@@ -22,10 +23,11 @@ namespace vox {
 // - Avoid vec3s, use vec4 and ignore the W component if not needed
 // - vec4 and mat4 are naturally aligned to 16 bytes, which is required for uniform buffers
 struct GlobalUBO {
-    alignas(16) glm::mat4 projectionView{1.f};
+    alignas(16) glm::mat4 projection{1.f};
+    alignas(16) glm::mat4 view{1.f};
     alignas(16) glm::vec4 ambientLightColor{1.f, 1.f, 1.f, 0.02f}; // w is intensity
     alignas(16) glm::vec4 lightPosition{-1.0f}; // w is unused
-    alignas(16) glm::vec4 lightColor{1.f, 1.f, 1.f, 1.f}; // w is intensity
+    alignas(16) glm::vec4 lightColor{1.f, 0.5f, 1.0f, 1.f}; // w is intensity
 };
 
 FirstApp::FirstApp() {
@@ -69,6 +71,7 @@ void FirstApp::run() {
     }
 
     SimpleRenderSystem simpleRenderSystem{device, renderer.getSwapChainRenderPass(), globalSetLayout->getDescriptorSetLayout()};
+    PointLightSystem pointLightSystem{device, renderer.getSwapChainRenderPass(), globalSetLayout->getDescriptorSetLayout()};
     VoxCamera camera{};
     camera.setViewTarget(glm::vec3(-1.f, -2.f, 2.f), glm::vec3(0.0f, 0.0f, 2.5f));
 
@@ -108,13 +111,15 @@ void FirstApp::run() {
 
             // update
             GlobalUBO ubo{};
-            ubo.projectionView = camera.getProjection() * camera.getView();
+            ubo.projection = camera.getProjection();
+            ubo.view = camera.getView();
             uboBuffers[frameIndex]->writeToIndex(&ubo, 0);
             uboBuffers[frameIndex]->flushIndex(0);
 
             // render
             renderer.beginSwapChainRenderPass(commandBuffer);
             simpleRenderSystem.renderGameObjects(frameInfo);
+            pointLightSystem.render(frameInfo);  
             renderer.endSwapChainRenderPass(commandBuffer);
             renderer.endFrame();
         }

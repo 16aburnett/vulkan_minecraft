@@ -20,7 +20,7 @@ target_include_directories(tinyobjloader SYSTEM INTERFACE "${CMAKE_SOURCE_DIR}/e
 
 # ---- Main source code ----
 
-file(GLOB_RECURSE SOURCES src/*.cpp)
+file(GLOB_RECURSE SOURCES ${PROJECT_SOURCE_DIR}/src/*.cpp)
 add_executable(first_app ${SOURCES})
 target_link_libraries(first_app PRIVATE Vulkan::Vulkan glfw glm::glm tinyobjloader)
 

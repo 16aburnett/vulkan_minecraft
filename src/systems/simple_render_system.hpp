@@ -1,12 +1,10 @@
 #pragma once
 
-#include "vox_pipeline.hpp"
-#include "vox_device.hpp"
-#include "vox_game_object.hpp"
-#include "vox_frame_info.hpp"
+#include "../vox_pipeline.hpp"
+#include "../vox_device.hpp"
+#include "../vox_frame_info.hpp"
 
 #include <memory>
-#include <vector>
 
 namespace vox {
 

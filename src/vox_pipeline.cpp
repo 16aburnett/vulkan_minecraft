@@ -95,6 +95,9 @@ void VoxPipeline::defaultPipelineConfigInfo(PipelineConfigInfo& configInfo) {
     configInfo.dynamicStateInfo.dynamicStateCount = static_cast<uint32_t>(configInfo.dynamicStatesEnables.size());
     configInfo.dynamicStateInfo.pDynamicStates = configInfo.dynamicStatesEnables.data();
     configInfo.dynamicStateInfo.flags = 0;
+
+    configInfo.bindingDescriptions = VoxModel::Vertex::getBindingDescriptions();
+    configInfo.attributeDescriptions = VoxModel::Vertex::getAttributeDescriptions();
 }
 
 std::vector<char> VoxPipeline::readFile(const std::string& filePath) {
@@ -141,8 +144,8 @@ void VoxPipeline::createGraphicsPipeline(const std::string& vertShaderFilePath, 
     shaderStages[1].pNext = nullptr;
     shaderStages[1].pSpecializationInfo = nullptr;
 
-    auto bindingDescriptions = VoxModel::Vertex::getBindingDescriptions();
-    auto attributeDescriptions = VoxModel::Vertex::getAttributeDescriptions();
+    auto& bindingDescriptions = configInfo.bindingDescriptions;
+    auto& attributeDescriptions = configInfo.attributeDescriptions;
 
     VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
     vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;

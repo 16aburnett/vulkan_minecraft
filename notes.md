@@ -76,3 +76,11 @@ Sets of buffer descriptors
         - bind only once since it does not change depending on object
     - set 1: resources that change per object - textures 
         - bind once per object before each draw
+
+# Billboards
+
+A flat 2D object embedded in the 3D world that is always facing the camera.
+
+- Health bars, player/character nameplates
+- Clouds, grass, smoke, particles
+- We needed to create a new render system and shaders to implement these
