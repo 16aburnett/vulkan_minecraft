@@ -70,7 +70,7 @@ void SimpleRenderSystem::createPipeline(VkRenderPass renderPass) {
         pipelineConfig);
 }
 
-void SimpleRenderSystem::renderGameObjects(FrameInfo &frameInfo, std::vector<VoxGameObject>& gameObjects) {
+void SimpleRenderSystem::renderGameObjects(FrameInfo &frameInfo) {
     pipeline->bind(frameInfo.commandBuffer);
 
     // Only need to bind this once, not per object
@@ -85,7 +85,7 @@ void SimpleRenderSystem::renderGameObjects(FrameInfo &frameInfo, std::vector<Vox
         nullptr
     );
 
-    for (auto &gameObject : gameObjects) {
+    for (auto &[id, gameObject] : frameInfo.gameObjects) {
         SimplePushConstantData push{};
         push.modelMatrix = gameObject.transform.mat4();
         // Note: glm is automatically converting normalMatrix from mat3 to mat4 for push constant here.

@@ -57,7 +57,7 @@ void FirstApp::run() {
 
     // We should probably have a Master Render System that manages all the render systems
     auto globalSetLayout = VoxDescriptorSetLayout::Builder{device}
-        .addBinding(0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT)
+        .addBinding(0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_ALL_GRAPHICS)
         .build();
 
     std::vector<VkDescriptorSet> globalDescriptorSets(VoxSwapChain::MAX_FRAMES_IN_FLIGHT);
@@ -102,7 +102,8 @@ void FirstApp::run() {
                 frameTime,
                 commandBuffer,
                 camera,
-                globalDescriptorSets[frameIndex]
+                globalDescriptorSets[frameIndex],
+                gameObjects
             };
 
             // update
@@ -113,7 +114,7 @@ void FirstApp::run() {
 
             // render
             renderer.beginSwapChainRenderPass(commandBuffer);
-            simpleRenderSystem.renderGameObjects(frameInfo, gameObjects);
+            simpleRenderSystem.renderGameObjects(frameInfo);
             renderer.endSwapChainRenderPass(commandBuffer);
             renderer.endFrame();
         }
@@ -184,7 +185,7 @@ void FirstApp::loadGameObjects() {
     gameObject.color = {1.0f, 1.0f, 1.0f};
     gameObject.transform.translation = {-0.5f, 0.5f, 0.0f};
     gameObject.transform.scale = glm::vec3{3.f, 2.f, 3.f};
-    gameObjects.push_back(std::move(gameObject));
+    gameObjects.emplace(gameObject.getId(), std::move(gameObject));
 
     // Flat vase model
     std::shared_ptr<VoxModel> flatVaseModel = VoxModel::createModelFromFile(device, "models/flat_vase.obj");
@@ -196,7 +197,7 @@ void FirstApp::loadGameObjects() {
     gameObject2.color = {1.0f, 1.0f, 1.0f};
     gameObject2.transform.translation = {0.5f, 0.5f, 0.0f};
     gameObject2.transform.scale = glm::vec3{3.f, 2.f, 3.f};
-    gameObjects.push_back(std::move(gameObject2));
+    gameObjects.emplace(gameObject2.getId(), std::move(gameObject2));
 
     // Floor
     std::shared_ptr<VoxModel> quadModel = VoxModel::createModelFromFile(device, "models/quad.obj");
@@ -208,7 +209,7 @@ void FirstApp::loadGameObjects() {
     gameObject3.color = {1.0f, 1.0f, 1.0f};
     gameObject3.transform.translation = {0.0f, 0.75f, 0.0f};
     gameObject3.transform.scale = glm::vec3{3.f};
-    gameObjects.push_back(std::move(gameObject3));
+    gameObjects.emplace(gameObject3.getId(), std::move(gameObject3));
 }
 
 } // namespace vox

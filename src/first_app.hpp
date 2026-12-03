@@ -31,7 +31,7 @@ private:
     VoxRenderer renderer{window, device};
     // note: order of declarations matter, globalPool should be declared after device
     std::unique_ptr<VoxDescriptorPool> globalPool{};
-    std::vector<VoxGameObject> gameObjects;
+    VoxGameObject::Map gameObjects;
 };
 
 } // namespace vox
