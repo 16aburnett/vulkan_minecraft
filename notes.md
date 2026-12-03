@@ -3,8 +3,8 @@
 Following tutorial from: https://www.youtube.com/watch?v=lr93-_cC8v4&list=PL8327DO66nu9qYVKLDmdLW_84-yE4auCR&index=2
 
 
+# Planned file layout
 
-File layout:
 ```
 my-3d-game/
 ├── assets/                 # Raw and compiled game assets
@@ -36,3 +36,43 @@ my-3d-game/
 └── .gitignore
 
 ```
+
+# Push constants
+
+- A way to send static data to the shader per draw call
+- this is typically a very limited amount of memory (128 bytes for some GPUs) so you cannot send a whole lot
+    - for sending more data, use UBOs
+- But this is a very fast way to send constants to the shader/GPU
+
+# Uniform Buffer Objects (UBOs)
+
+a read-only GPU memory buffer used to pass global, uniform data (such as transformation matrices, camera positions, or lighting parameters) from your CPU code to your shaders.
+
+- Fast, read-only access
+- Size limits: minimum maximum size of 16KB per bound UBO (but desktop GPUs allow around 64KB)
+    - small, but much larger than push constants
+- Strict memory alignment: https://docs.vulkan.org/guide/latest/shader_memory_layout.html
+- Cannot be bound directly, must use descriptor sets. This is to force an optimization
+
+# Descriptor sets
+
+Sets of buffer descriptors
+
+```
+    Descriptor  ------->  | Uniform buffers |
+
+```
+
+1. Descriptors point to a resource (Example: Image descriptor -> Image)
+2. Group descriptors into sets to bind
+3. DescriptorSetLayouts need to be provided at pipeline creation
+4. Bind descriptor sets before draw call
+5. Descriptor sets can only be created using a descriptor pool object
+
+- descriptors cannot be bound individually and must be bound in a set, this is for performance reasons
+- descriptors should be grouped into sets based on their binding frequency
+- possible layout:
+    - set 0: global UBOs - projection + view matrix UBO & point light UBO, other lights, etc
+        - bind only once since it does not change depending on object
+    - set 1: resources that change per object - textures 
+        - bind once per object before each draw

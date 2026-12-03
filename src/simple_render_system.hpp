@@ -13,7 +13,7 @@ namespace vox {
 
 class SimpleRenderSystem {
 public:
-    SimpleRenderSystem(VoxDevice &device, VkRenderPass renderPass);
+    SimpleRenderSystem(VoxDevice &device, VkRenderPass renderPass, VkDescriptorSetLayout globalSetLayout);
     ~SimpleRenderSystem();
 
     SimpleRenderSystem(const SimpleRenderSystem &) = delete;
@@ -21,7 +21,7 @@ public:
     void renderGameObjects(FrameInfo &frameInfo, std::vector<VoxGameObject> &gameObjects);
 
 private:
-    void createPipelineLayout();
+    void createPipelineLayout(VkDescriptorSetLayout globalSetLayout);
     void createPipeline(VkRenderPass renderPass);
 
     VoxDevice& device;

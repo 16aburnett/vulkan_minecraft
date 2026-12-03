@@ -1,9 +1,10 @@
 #pragma once
 
-#include "vox_window.hpp"
+#include "vox_descriptor.hpp"
 #include "vox_device.hpp"
 #include "vox_game_object.hpp"
 #include "vox_renderer.hpp"
+#include "vox_window.hpp"
 
 #include <vector>
 
@@ -28,6 +29,8 @@ private:
     VoxWindow window{WIDTH, HEIGHT, "Vox Window"};
     VoxDevice device{window};
     VoxRenderer renderer{window, device};
+    // note: order of declarations matter, globalPool should be declared after device
+    std::unique_ptr<VoxDescriptorPool> globalPool{};
     std::vector<VoxGameObject> gameObjects;
 };
 

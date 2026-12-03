@@ -7,20 +7,24 @@ layout(location = 3) in vec2 uv;
 
 layout(location = 0) out vec3 fragColor;
 
+layout(set = 0, binding = 0) uniform GlobalUbo {
+    mat4 projectionViewMatrix;
+    vec3 directionToLight;
+} ubo;
+
 layout(push_constant) uniform PushConstants {
-    mat4 transform; // projection * view * model
+    mat4 modelMatrix;
     mat4 normalMatrix;
 } pushConstants;
 
-const vec3 lightDirection = normalize(vec3(1.0, -3.0, -1.0));
-const vec3 ambientLight = vec3(0.02, 0.02, 0.02);
+const float ambientLight = 0.02;
 
 void main() {
-    gl_Position = pushConstants.transform * vec4(position, 1.0);
+    gl_Position = ubo.projectionViewMatrix * pushConstants.modelMatrix * vec4(position, 1.0);
 
-    vec3 normalWorldSpace = normalize((mat3(pushConstants.normalMatrix) * normal));
+    vec3 normalWorldSpace = normalize(mat3(pushConstants.normalMatrix) * normal);
 
-    float lightIntensity = max(dot(normalWorldSpace, lightDirection), 0.0);
+    float lightIntensity = ambientLight + max(dot(normalWorldSpace, ubo.directionToLight), 0);
 
-    fragColor = ambientLight + lightIntensity * color;
+    fragColor = lightIntensity * color;
 }

@@ -11,6 +11,7 @@ struct FrameInfo {
     float frameTime;
     VkCommandBuffer commandBuffer;
     VoxCamera& camera;
+    VkDescriptorSet globalDescriptorSet;
 };
 
 } // namespace vox

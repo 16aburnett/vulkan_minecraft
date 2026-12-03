@@ -17,13 +17,13 @@ namespace vox {
 // Most common use case is to pass transformation matrices or other small pieces of frequently changing data to shaders.
 // Note: The color member is aligned to 16 bytes to satisfy Vulkan's std140 layout requirements for push constants.
 struct SimplePushConstantData {
-    glm::mat4 transform{1.0f};
+    glm::mat4 modelMatrix{1.0f};
     // Note: normalMatrix is mat3 but using mat4 for alignment purposes in push constants.
     glm::mat4 normalMatrix{1.0f};
 };
 
-SimpleRenderSystem::SimpleRenderSystem(VoxDevice& dev, VkRenderPass renderPass) : device{dev} {
-    createPipelineLayout();
+SimpleRenderSystem::SimpleRenderSystem(VoxDevice& dev, VkRenderPass renderPass, VkDescriptorSetLayout globalSetLayout) : device{dev} {
+    createPipelineLayout(globalSetLayout);
     createPipeline(renderPass);
 }
 
@@ -31,7 +31,7 @@ SimpleRenderSystem::~SimpleRenderSystem() {
     vkDestroyPipelineLayout(device.device(), pipelineLayout, nullptr);
 }
 
-void SimpleRenderSystem::createPipelineLayout() {
+void SimpleRenderSystem::createPipelineLayout(VkDescriptorSetLayout globalSetLayout) {
 
     VkPushConstantRange pushConstantRange{};
     // Signifies that we want the constants available for both vertex and fragment shaders.
@@ -39,11 +39,13 @@ void SimpleRenderSystem::createPipelineLayout() {
     pushConstantRange.offset = 0;
     pushConstantRange.size = sizeof(SimplePushConstantData);
 
+    std::vector<VkDescriptorSetLayout> descriptorSetLayouts{globalSetLayout};
+
     // Pipeline set layout is used to pass data to shaders, such as uniform buffers and textures.
     VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    pipelineLayoutInfo.setLayoutCount = 0;
-    pipelineLayoutInfo.pSetLayouts = nullptr;
+    pipelineLayoutInfo.setLayoutCount = static_cast<uint32_t>(descriptorSetLayouts.size());
+    pipelineLayoutInfo.pSetLayouts = descriptorSetLayouts.data();
     pipelineLayoutInfo.pushConstantRangeCount = 1;
     pipelineLayoutInfo.pPushConstantRanges = &pushConstantRange;
 
@@ -71,13 +73,21 @@ void SimpleRenderSystem::createPipeline(VkRenderPass renderPass) {
 void SimpleRenderSystem::renderGameObjects(FrameInfo &frameInfo, std::vector<VoxGameObject>& gameObjects) {
     pipeline->bind(frameInfo.commandBuffer);
 
-    auto projectionView = frameInfo.camera.getProjection() * frameInfo.camera.getView();
+    // Only need to bind this once, not per object
+    vkCmdBindDescriptorSets(
+        frameInfo.commandBuffer,
+        VK_PIPELINE_BIND_POINT_GRAPHICS,
+        pipelineLayout,
+        0,
+        1,
+        &frameInfo.globalDescriptorSet,
+        0,
+        nullptr
+    );
 
     for (auto &gameObject : gameObjects) {
         SimplePushConstantData push{};
-        // FIXME: Typically the shader on the GPU should multiply the projection and model matrices, not the CPU.
-        auto modelMatrix = gameObject.transform.mat4();
-        push.transform = projectionView * modelMatrix;
+        push.modelMatrix = gameObject.transform.mat4();
         // Note: glm is automatically converting normalMatrix from mat3 to mat4 for push constant here.
         push.normalMatrix = gameObject.transform.normalMatrix();
 

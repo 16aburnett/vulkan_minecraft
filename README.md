@@ -3,6 +3,20 @@
 A from-scratch C++/Vulkan voxel engine and Minecraft-like game, built as a hobby
 project to learn more about game engines and GPU programming.
 
+Initially, I am following the tutorial series by Brendan Galea on YouTube ([Playlist](https://www.youtube.com/playlist?list=PL8327DO66nu9qYVKLDmdLW_84-yE4auCR)) to learn Vulkan, so much of the initial code credit goes to him.
+
+Goals/Milestones to reach with this project:
+- implement much of the same features as my three.js clone, and more
+- round out the features such that it is a fully playable game, not just a dev space
+   - save/load game, start menu, survival mode with enemies, something to progress towards
+- push the performance much further than my JavaScript clones (stable above 60 fps)
+   - background threads for chunk generation (couldn't do this in JavaScript)
+- have much larger render distances for a more immersive world
+- push the visuals and lighting (dive deep into shaders)
+   - stretch goal: ray tracing for beautiful visuals (a big reason for using Vulkan)
+- deviate from just a Minecraft-clone
+   - I have just been copying Minecraft bc I know it's a game that works and is fun, but I really should explore making this my own thing separate from minecraft.
+
 ## Dependencies
 
 | Dependency                 | How it's obtained                              |
