@@ -18,9 +18,14 @@
 namespace vox {
 
 // Read-only data for the shader pipeline
+// Reminder! Alignment is very important!
+// - Avoid vec3s, use vec4 and ignore the W component if not needed
+// - vec4 and mat4 are naturally aligned to 16 bytes, which is required for uniform buffers
 struct GlobalUBO {
     alignas(16) glm::mat4 projectionView{1.f};
-    alignas(16) glm::vec3 lightDirection{1.f, -3.f, -1.f};
+    alignas(16) glm::vec4 ambientLightColor{1.f, 1.f, 1.f, 0.02f}; // w is intensity
+    alignas(16) glm::vec4 lightPosition{-1.0f}; // w is unused
+    alignas(16) glm::vec4 lightColor{1.f, 1.f, 1.f, 1.f}; // w is intensity
 };
 
 FirstApp::FirstApp() {
@@ -68,6 +73,8 @@ void FirstApp::run() {
     camera.setViewTarget(glm::vec3(-1.f, -2.f, 2.f), glm::vec3(0.0f, 0.0f, 2.5f));
 
     auto viewerObject = VoxGameObject::createGameObject();
+    // Start camera a couple steps back from the origin
+    viewerObject.transform.translation.z = -2.5f;
     KeyboardMovementController cameraController{};
 
     auto currentTime = std::chrono::high_resolution_clock::now();
@@ -86,7 +93,7 @@ void FirstApp::run() {
         // Update the camera's projection based on the current aspect ratio.
         // This prevents distortion of the scene when the window's aspect ratio changes (e.g., when resizing the window)
         float aspectRatio = renderer.getAspectRatio();
-        camera.setPerspectiveProjection(glm::radians(50.f), aspectRatio, 0.1f, 10.f);
+        camera.setPerspectiveProjection(glm::radians(50.f), aspectRatio, 0.1f, 1000.f);
 
         if (auto commandBuffer = renderer.beginFrame()) {
             int frameIndex = renderer.getFrameIndex();
@@ -167,34 +174,41 @@ std::unique_ptr<VoxModel> createCubeModel(VoxDevice& device, glm::vec3 offset) {
 }
 
 void FirstApp::loadGameObjects() {
-    // std::shared_ptr<VoxModel> cube = createCubeModel(device, {0.0f, 0.0f, 0.0f});
-
+    // Smooth vase model
     std::shared_ptr<VoxModel> smoothVaseModel = VoxModel::createModelFromFile(device, "models/smooth_vase.obj");
-
     std::cout << "Model created: smooth_vase.obj" << std::endl;
     std::cout << "  Vertex count: " << smoothVaseModel->getVertexCount() << std::endl;
     std::cout << "  Index count: " << smoothVaseModel->getIndexCount() << std::endl;
-
     VoxGameObject gameObject = VoxGameObject::createGameObject();
     gameObject.model = smoothVaseModel;
     gameObject.color = {1.0f, 1.0f, 1.0f};
-    gameObject.transform.translation = {-0.5f, 0.5f, 2.5f};
+    gameObject.transform.translation = {-0.5f, 0.5f, 0.0f};
     gameObject.transform.scale = glm::vec3{3.f, 2.f, 3.f};
     gameObjects.push_back(std::move(gameObject));
 
-    
+    // Flat vase model
     std::shared_ptr<VoxModel> flatVaseModel = VoxModel::createModelFromFile(device, "models/flat_vase.obj");
-
     std::cout << "Model created: flat_vase.obj" << std::endl;
     std::cout << "  Vertex count: " << flatVaseModel->getVertexCount() << std::endl;
     std::cout << "  Index count: " << flatVaseModel->getIndexCount() << std::endl;
-
     VoxGameObject gameObject2 = VoxGameObject::createGameObject();
     gameObject2.model = flatVaseModel;
     gameObject2.color = {1.0f, 1.0f, 1.0f};
-    gameObject2.transform.translation = {0.5f, 0.5f, 2.5f};
+    gameObject2.transform.translation = {0.5f, 0.5f, 0.0f};
     gameObject2.transform.scale = glm::vec3{3.f, 2.f, 3.f};
     gameObjects.push_back(std::move(gameObject2));
+
+    // Floor
+    std::shared_ptr<VoxModel> quadModel = VoxModel::createModelFromFile(device, "models/quad.obj");
+    std::cout << "Model created: quad.obj" << std::endl;
+    std::cout << "  Vertex count: " << quadModel->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << quadModel->getIndexCount() << std::endl;
+    VoxGameObject gameObject3 = VoxGameObject::createGameObject();
+    gameObject3.model = quadModel;
+    gameObject3.color = {1.0f, 1.0f, 1.0f};
+    gameObject3.transform.translation = {0.0f, 0.75f, 0.0f};
+    gameObject3.transform.scale = glm::vec3{3.f};
+    gameObjects.push_back(std::move(gameObject3));
 }
 
 } // namespace vox

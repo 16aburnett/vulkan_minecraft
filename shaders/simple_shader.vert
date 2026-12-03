@@ -9,7 +9,9 @@ layout(location = 0) out vec3 fragColor;
 
 layout(set = 0, binding = 0) uniform GlobalUbo {
     mat4 projectionViewMatrix;
-    vec3 directionToLight;
+    vec4 ambientLightColor; // w is intensity
+    vec4 lightPosition; // w is unused
+    vec4 lightColor; // w is intensity
 } ubo;
 
 layout(push_constant) uniform PushConstants {
@@ -17,14 +19,19 @@ layout(push_constant) uniform PushConstants {
     mat4 normalMatrix;
 } pushConstants;
 
-const float ambientLight = 0.02;
-
 void main() {
-    gl_Position = ubo.projectionViewMatrix * pushConstants.modelMatrix * vec4(position, 1.0);
+    vec4 positionWorldSpace = pushConstants.modelMatrix * vec4(position, 1.0);
+    gl_Position = ubo.projectionViewMatrix * positionWorldSpace;
 
     vec3 normalWorldSpace = normalize(mat3(pushConstants.normalMatrix) * normal);
 
-    float lightIntensity = ambientLight + max(dot(normalWorldSpace, ubo.directionToLight), 0);
+    vec3 directionToLight = ubo.lightPosition.xyz - positionWorldSpace.xyz;
+    // Note: dot product of a vector with itself gives the squared length of the vector
+    float attenuation = 1.0 / (dot(directionToLight, directionToLight));
 
-    fragColor = lightIntensity * color;
+    vec3 lightColor = ubo.lightColor.rgb * ubo.lightColor.w;
+    vec3 ambientLight = ubo.ambientLightColor.rgb * ubo.ambientLightColor.w;
+    vec3 diffuseLight = lightColor * max(dot(normalWorldSpace, normalize(directionToLight)), 0) * attenuation;
+
+    fragColor = (ambientLight + diffuseLight) * color;
 }
