@@ -9,12 +9,16 @@ layout(location = 0) out vec3 fragColor;
 layout(location = 1) out vec3 fragPositionWorldSpace;
 layout(location = 2) out vec3 fragNormalWorldSpace;
 
+struct PointLight {
+    vec4 position; // w is unused
+    vec4 color; // w is intensity
+};
+
 layout(set = 0, binding = 0) uniform GlobalUbo {
     mat4 projection;
     mat4 view;
     vec4 ambientLightColor; // w is intensity
-    vec4 lightPosition; // w is unused
-    vec4 lightColor; // w is intensity
+    PointLight pointLights[6];
 } ubo;
 
 layout(push_constant) uniform PushConstants {

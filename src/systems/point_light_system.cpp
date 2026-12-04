@@ -76,7 +76,7 @@ void PointLightSystem::render(FrameInfo &frameInfo) {
     );
 
     // Draw the billboard
-    vkCmdDraw(frameInfo.commandBuffer, 6, 1, 0, 0); // Draw a quad for the point light billboard
+    vkCmdDraw(frameInfo.commandBuffer, 6 * frameInfo.pointLights.size(), 1, 0, 0); // Draw a quad for the point light billboard
 }
 
 } // namespace vox
