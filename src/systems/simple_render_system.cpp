@@ -86,6 +86,9 @@ void SimpleRenderSystem::renderGameObjects(FrameInfo &frameInfo) {
     );
 
     for (auto &[id, gameObject] : frameInfo.gameObjects) {
+        // Ignore game objects that do not have a model (e.g., point lights)
+        if (gameObject.model == nullptr) continue;
+
         SimplePushConstantData push{};
         push.modelMatrix = gameObject.transform.mat4();
         // Note: glm is automatically converting normalMatrix from mat3 to mat4 for push constant here.

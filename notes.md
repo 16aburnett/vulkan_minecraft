@@ -84,3 +84,8 @@ A flat 2D object embedded in the 3D world that is always facing the camera.
 - Health bars, player/character nameplates
 - Clouds, grass, smoke, particles
 - We needed to create a new render system and shaders to implement these
+
+# Specialization Constant
+
+- Tutorial mentioned this is a way to pass constants like MAX_NUM_POINT_LIGHTS to a shader
+- this might be worth exploring

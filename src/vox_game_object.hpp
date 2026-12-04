@@ -17,6 +17,10 @@ struct TransformComponent {
     glm::mat3 normalMatrix();
 };
 
+struct PointLightComponent {
+    float intensity{1.0f};
+};
+
 class VoxGameObject {
 public:
     using id_t = unsigned int;
@@ -27,6 +31,8 @@ public:
         return VoxGameObject{currentId++};
     }
 
+    static VoxGameObject createPointLight(float intensity = 10.f, float radius = 0.1f, glm::vec3 color = glm::vec3(1.0f));
+
     VoxGameObject(const VoxGameObject&) = delete;
     VoxGameObject& operator=(const VoxGameObject&) = delete;
     VoxGameObject(VoxGameObject&&) = default;
@@ -34,9 +40,13 @@ public:
 
     id_t getId() const { return id; }
 
-    std::shared_ptr<VoxModel> model;
     glm::vec3 color;
     TransformComponent transform{};
+
+    // Optional components (not all game objects will have these)
+    std::shared_ptr<VoxModel> model;
+    // Using pointer to nullptr to signify this instance is not a point light
+    std::unique_ptr<PointLightComponent> pointLightComponent = nullptr;
 
 private:
     VoxGameObject(id_t id) : id{id} {}

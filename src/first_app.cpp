@@ -4,7 +4,6 @@
 #include "systems/simple_render_system.hpp"
 #include "keyboard_movement_controller.hpp"
 #include "vox_buffer.hpp"
-#include "point_light.hpp"
 
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
@@ -17,22 +16,7 @@
 // Maximum allowed frame time to prevent large jumps in movement due to low frame rates
 #define MAX_FRAME_TIME 0.1f
 
-const int MAX_POINT_LIGHTS = 6;
-
 namespace vox {
-
-// Read-only data for the shader pipeline
-// Reminder! Alignment is very important!
-// - Avoid vec3s, use vec4 and ignore the W component if not needed
-// - vec4 and mat4 are naturally aligned to 16 bytes, which is required for uniform buffers
-struct GlobalUBO {
-    alignas(16) glm::mat4 projection{1.f};
-    alignas(16) glm::mat4 view{1.f};
-    alignas(16) glm::vec4 ambientLightColor{1.f, 1.f, 1.f, 0.02f}; // w is intensity
-    // alignas(16) glm::vec4 lightPosition{-1.0f}; // w is unused
-    // alignas(16) glm::vec4 lightColor{1.f, 0.5f, 1.0f, 1.f}; // w is intensity
-    PointLight pointLights[MAX_POINT_LIGHTS];
-};
 
 FirstApp::FirstApp() {
     globalPool = VoxDescriptorPool::Builder{device}
@@ -111,24 +95,20 @@ void FirstApp::run() {
                 camera,
                 globalDescriptorSets[frameIndex],
                 gameObjects,
-                pointLights
             };
 
             // update
             GlobalUBO ubo{};
             ubo.projection = camera.getProjection();
             ubo.view = camera.getView();
-            for (size_t i = 0; i < pointLights.size(); ++i) {
-                ubo.pointLights[i].position = pointLights[i].position;
-                ubo.pointLights[i].color = pointLights[i].color;
-            }
+            pointLightSystem.update(frameInfo, ubo);
             uboBuffers[frameIndex]->writeToIndex(&ubo, 0);
             uboBuffers[frameIndex]->flushIndex(0);
 
             // render
             renderer.beginSwapChainRenderPass(commandBuffer);
             simpleRenderSystem.renderGameObjects(frameInfo);
-            pointLightSystem.render(frameInfo);  
+            pointLightSystem.render(frameInfo);
             renderer.endSwapChainRenderPass(commandBuffer);
             renderer.endFrame();
         }
@@ -175,13 +155,27 @@ void FirstApp::loadGameObjects() {
     gameObject3.transform.scale = glm::vec3{3.f};
     gameObjects.emplace(gameObject3.getId(), std::move(gameObject3));
 
-    // Point light
-    pointLights.push_back({glm::vec4{-1.00f, -1.0f,  0.0f, 0.0f}, {1.0f, 1.0f, 1.0f, 1.f}});
-    pointLights.push_back({glm::vec4{-0.50f, -1.0f, -1.0f, 0.0f}, {1.0f, 0.0f, 0.0f, 1.f}});
-    pointLights.push_back({glm::vec4{ 0.50f, -1.0f, -1.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 1.f}});
-    pointLights.push_back({glm::vec4{ 1.00f, -1.0f,  0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 1.f}});
-    pointLights.push_back({glm::vec4{ 0.50f, -1.0f,  1.0f, 0.0f}, {1.0f, 1.0f, 0.0f, 1.f}});
-    pointLights.push_back({glm::vec4{-0.50f, -1.0f,  1.0f, 0.0f}, {0.0f, 1.0f, 1.0f, 1.f}});
+    // Point lights
+    std::vector<glm::vec4> pointLightColors = {
+        {1.0f, 1.0f, 1.0f, 1.f},
+        {1.0f, 0.0f, 0.0f, 1.f},
+        {0.0f, 1.0f, 0.0f, 1.f},
+        {0.0f, 0.0f, 1.0f, 1.f},
+        {1.0f, 1.0f, 0.0f, 1.f},
+        {0.0f, 1.0f, 1.0f, 1.f}
+    };
+
+    for (int i = 0; i < pointLightColors.size(); ++i) {
+        VoxGameObject pointLight = VoxGameObject::createPointLight(1.0f);
+        pointLight.color = pointLightColors[i];
+        auto rotateLight = glm::rotate(
+            glm::mat4(1.0f),
+            (i * glm::two_pi<float>()) / pointLightColors.size(),
+            {0.0f, -1.0f, 0.0f}
+        );
+        pointLight.transform.translation = glm::vec3(rotateLight * glm::vec4(-1.0f, -1.0f, -1.0f, 1.0f));
+        gameObjects.emplace(pointLight.getId(), std::move(pointLight));
+    }
 }
 
 } // namespace vox

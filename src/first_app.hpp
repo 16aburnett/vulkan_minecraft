@@ -5,9 +5,6 @@
 #include "vox_game_object.hpp"
 #include "vox_renderer.hpp"
 #include "vox_window.hpp"
-#include "point_light.hpp"
-
-#include <vector>
 
 namespace vox {
 
@@ -33,7 +30,6 @@ private:
     // note: order of declarations matter, globalPool should be declared after device
     std::unique_ptr<VoxDescriptorPool> globalPool{};
     VoxGameObject::Map gameObjects;
-    std::vector<PointLight> pointLights;
 };
 
 } // namespace vox

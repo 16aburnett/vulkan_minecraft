@@ -17,17 +17,19 @@ struct PointLight {
     vec4 color; // w is intensity
 };
 
+const int MAX_POINT_LIGHTS = 10;
 layout(set = 0, binding = 0) uniform GlobalUbo {
     mat4 projection;
     mat4 view;
     vec4 ambientLightColor; // w is intensity
-    PointLight pointLights[6];
+    PointLight pointLights[MAX_POINT_LIGHTS];
+    int numPointLights;
 } ubo;
 
 const float LIGHT_RADIUS = 0.1;
 
 void main() {
-    int lightIndex = gl_VertexIndex / 6;
+    int lightIndex = gl_VertexIndex / ubo.numPointLights;
     int offsetIndex = gl_VertexIndex % 6;
     fragOffset = OFFSETS[offsetIndex];
     fragLightIndex = lightIndex;

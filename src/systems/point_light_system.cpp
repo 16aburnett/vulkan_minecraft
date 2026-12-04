@@ -60,6 +60,31 @@ void PointLightSystem::createPipeline(VkRenderPass renderPass) {
         pipelineConfig);
 }
 
+void PointLightSystem::update(FrameInfo &frameInfo, GlobalUBO &ubo) {
+    // Animate point lights based on frame time
+    auto rotateLight = glm::rotate(
+        glm::mat4(1.0f),
+        frameInfo.frameTime,
+        {0.0f, -1.0f, 0.0f}
+    );
+    // Update the point lights in the global UBO
+    // FIXME: This is very inefficient to search through all the game objects when we just care about the point lights.
+    int i = 0;
+    for (auto &[id, gameObject] : frameInfo.gameObjects) {
+        // Ignore game objects that are not point lights
+        if (gameObject.pointLightComponent == nullptr) continue;
+
+        // update point light position
+        gameObject.transform.translation = glm::vec3(rotateLight * glm::vec4(gameObject.transform.translation, 1.0f));
+
+        // copy light to ubo
+        ubo.pointLights[i].position = glm::vec4(gameObject.transform.translation, 1.f);
+        ubo.pointLights[i].color = glm::vec4(gameObject.color, gameObject.pointLightComponent->intensity);
+        ++i;
+    }
+    ubo.numPointLights = i;
+}
+
 void PointLightSystem::render(FrameInfo &frameInfo) {
     pipeline->bind(frameInfo.commandBuffer);
 
@@ -75,8 +100,17 @@ void PointLightSystem::render(FrameInfo &frameInfo) {
         nullptr
     );
 
+    // Count the number of point lights
+    // FIXME: This is very inefficient to search through all the game objects just to count the number of point lights.
+    int numPointLights = 0;
+    for (auto &[id, gameObject] : frameInfo.gameObjects) {
+        // Ignore game objects that are not point lights
+        if (gameObject.pointLightComponent == nullptr) continue;
+        ++numPointLights;
+    }
+
     // Draw the billboard
-    vkCmdDraw(frameInfo.commandBuffer, 6 * frameInfo.pointLights.size(), 1, 0, 0); // Draw a quad for the point light billboard
+    vkCmdDraw(frameInfo.commandBuffer, 6 * numPointLights, 1, 0, 0); // Draw a quad for the point light billboard
 }
 
 } // namespace vox

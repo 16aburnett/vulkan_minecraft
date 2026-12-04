@@ -40,4 +40,13 @@ glm::mat3 TransformComponent::normalMatrix() {
     return glm::transpose(glm::inverse(glm::mat3(mat4())));
 }
 
+VoxGameObject VoxGameObject::createPointLight(float intensity, float radius, glm::vec3 color) {
+    auto gameObject = createGameObject();
+    gameObject.pointLightComponent = std::make_unique<PointLightComponent>();
+    gameObject.pointLightComponent->intensity = intensity;
+    gameObject.transform.scale.x = radius;
+    gameObject.color = color;
+    return gameObject;
+}
+
 } // namespace vox

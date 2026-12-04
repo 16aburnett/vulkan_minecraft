@@ -2,11 +2,29 @@
 
 #include "vox_camera.hpp"
 #include "vox_game_object.hpp"
-#include "point_light.hpp"
 
 #include <vulkan/vulkan.h>
 
 namespace vox {
+
+#define MAX_POINT_LIGHTS 10
+
+struct PointLight {
+    alignas(16) glm::vec4 position{}; // w is unused
+    alignas(16) glm::vec4 color{}; // w is intensity
+};
+
+// Read-only data for the shader pipeline
+// Reminder! Alignment is very important!
+// - Avoid vec3s, use vec4 and ignore the W component if not needed
+// - vec4 and mat4 are naturally aligned to 16 bytes, which is required for uniform buffers
+struct GlobalUBO {
+    alignas(16) glm::mat4 projection{1.f};
+    alignas(16) glm::mat4 view{1.f};
+    alignas(16) glm::vec4 ambientLightColor{1.f, 1.f, 1.f, 0.02f}; // w is intensity
+    alignas(16) PointLight pointLights[MAX_POINT_LIGHTS];
+    alignas(16) int numPointLights{0};
+};
 
 struct FrameInfo {
     int frameIndex;
@@ -16,7 +34,6 @@ struct FrameInfo {
     VkDescriptorSet globalDescriptorSet;
     // Storing a map to all the game objects so any system has access to all the game objects
     VoxGameObject::Map &gameObjects;
-    std::vector<PointLight> &pointLights;
 };
 
 } // namespace vox
