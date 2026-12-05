@@ -89,3 +89,15 @@ A flat 2D object embedded in the 3D world that is always facing the camera.
 
 - Tutorial mentioned this is a way to pass constants like MAX_NUM_POINT_LIGHTS to a shader
 - this might be worth exploring
+
+# Specular lighting
+
+Diffuse lighting scatters light in all directions. This leads to a matte appearance.
+
+Specular lighting (specifically Blinn-Phong Model) reflects the light more strongly in a direction opposite to the angle of incidence (opposite would be the ray of reflection). This follows a spectrum from matte diffuse materials (matte paint, chalk, plaster) to fully specular materials (mirror, still water).
+
+For the Blinn-Phong model, the shininess is controlled by an arbitrary exponent value. There is also a color component and typically you want this to be a neutral color, but for metals like gold it makes sense to change this.
+
+According to Gemini, Blinn Phong is not a Phyisically Based Rendering model since it can ignore the energy conservation law.
+
+Cook-Torrance BRDF is a modern Physically based rendering model for specular lighting that uses continuous texture maps. This might be something to explore on my own if the tutorial doesnt go into it.

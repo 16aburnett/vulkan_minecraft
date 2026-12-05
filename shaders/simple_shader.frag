@@ -15,6 +15,7 @@ const int MAX_POINT_LIGHTS = 10;
 layout(set = 0, binding = 0) uniform GlobalUbo {
     mat4 projection;
     mat4 view;
+    mat4 inverseView;
     vec4 ambientLightColor; // w is intensity
     PointLight pointLights[MAX_POINT_LIGHTS];
     int numPointLights;
@@ -28,8 +29,13 @@ layout(push_constant) uniform PushConstants {
 void main() {
     vec3 ambientLight = ubo.ambientLightColor.rgb * ubo.ambientLightColor.w;
     // Note: remember to normalize the normal vector as that gets interpolated across the fragment
+    vec3 specularLight = vec3(0.0);
     vec3 surfaceNormal = normalize(fragNormalWorldSpace);
     vec3 diffuseLight = vec3(0.0);
+
+    vec3 cameraPosition = vec3(ubo.inverseView[3]);
+    vec3 viewDirection = normalize(cameraPosition - fragPositionWorldSpace);
+
     for (int i = 0; i < ubo.numPointLights; ++i) {
         PointLight light = ubo.pointLights[i];
         vec3 directionToLight = light.position.xyz - fragPositionWorldSpace;
@@ -37,9 +43,20 @@ void main() {
         // attentuation = 1 / distance^2
         // Note: dot product of a vector with itself gives the squared length of the vector
         float attenuation = 1.0 / dot(directionToLight, directionToLight);
-        float cosAngIncidence = max(dot(surfaceNormal, normalize(directionToLight)), 0);
+        vec3 directionToLightNormalized = normalize(directionToLight);
+        float cosAngIncidence = max(dot(surfaceNormal, directionToLightNormalized), 0);
         vec3 lightColor = light.color.rgb * light.color.w * attenuation;
         diffuseLight += lightColor * cosAngIncidence;
+        // Specular lighting (Blinn-Phong)
+        vec3 halfVector = normalize(directionToLightNormalized + viewDirection);
+        float blinnTerm = dot(surfaceNormal, halfVector);
+        // Clamp the Blinn-Phong term to the range [0, 1] for the case when both viewer and light are on the opposite side of the surface
+        blinnTerm = clamp(blinnTerm, 0.0, 1.0);
+        blinnTerm = pow(blinnTerm, 512.0); // Specular exponent
+        specularLight += lightColor * blinnTerm;
     }
-    outColor = vec4((ambientLight + diffuseLight) * fragColor, 1.0);
+    // This is the color to control specular light highlights
+    // You might only want to change this for metallic materials like gold
+    vec3 specularControlColor = fragColor;
+    outColor = vec4(ambientLight * fragColor + diffuseLight * fragColor + specularLight * specularControlColor, 1.0);
 }
