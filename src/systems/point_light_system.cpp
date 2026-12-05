@@ -6,6 +6,7 @@
 #include <glm/gtc/constants.hpp>
 
 #include <stdexcept>
+#include <map>
 
 namespace vox {
 
@@ -46,6 +47,7 @@ void PointLightSystem::createPipeline(VkRenderPass renderPass) {
 
     PipelineConfigInfo pipelineConfig{};
     VoxPipeline::defaultPipelineConfigInfo(pipelineConfig);
+    VoxPipeline::enableAlphaBlending(pipelineConfig);
     // Clear the binding and attribute descriptions as the point light system does not use vertex input.
     pipelineConfig.bindingDescriptions.clear();
     pipelineConfig.attributeDescriptions.clear();
@@ -67,10 +69,24 @@ void PointLightSystem::update(FrameInfo &frameInfo, GlobalUBO &ubo) {
         frameInfo.frameTime,
         {0.0f, -1.0f, 0.0f}
     );
-    // Update the point lights in the global UBO
-    // FIXME: This is very inefficient to search through all the game objects when we just care about the point lights.
-    int i = 0;
+
+    // Sort lights by distance to the camera for proper alpha blending
+    // WARNING: If there are a lot of lights / game objects, this will be very inefficient
+    std::map<float, VoxGameObject::id_t> sortedLights;
     for (auto &[id, gameObject] : frameInfo.gameObjects) {
+        if (gameObject.pointLightComponent == nullptr) continue;
+        // Note: It is fine to use distance squared here since we only care about the relative ordering of the lights
+        // Calculating distance squared like this would be faster than taking the square root for the actual distance
+        glm::vec3 lightToCamera = gameObject.transform.translation - frameInfo.camera.getPosition();
+        float distanceSquared = glm::dot(lightToCamera, lightToCamera);
+        sortedLights[distanceSquared] = id;
+    }
+
+    // Update the point lights in the global UBO
+    // Iterate in the reverse sorted order so that further away lights are drawn first for proper alpha blending
+    int i = 0;
+    for (auto it = sortedLights.rbegin(); it != sortedLights.rend(); ++it) {
+        auto &gameObject = frameInfo.gameObjects.at(static_cast<VoxGameObject::id_t>(it->second));
         // Ignore game objects that are not point lights
         if (gameObject.pointLightComponent == nullptr) continue;
 
@@ -101,12 +117,12 @@ void PointLightSystem::render(FrameInfo &frameInfo) {
     );
 
     // Count the number of point lights
-    // FIXME: This is very inefficient to search through all the game objects just to count the number of point lights.
+    // This is very inefficient, especially considering that this pass over game objects just happened in the update function
     int numPointLights = 0;
     for (auto &[id, gameObject] : frameInfo.gameObjects) {
-        // Ignore game objects that are not point lights
-        if (gameObject.pointLightComponent == nullptr) continue;
-        ++numPointLights;
+        if (gameObject.pointLightComponent != nullptr) {
+            ++numPointLights;
+        }
     }
 
     // Draw the billboard

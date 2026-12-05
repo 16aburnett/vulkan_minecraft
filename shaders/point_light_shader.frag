@@ -19,11 +19,16 @@ layout(set = 0, binding = 0) uniform GlobalUbo {
     int numPointLights;
 } ubo;
 
+const float PI = 3.14159265359;
+
 void main() {
     float distance = sqrt(dot(fragOffset, fragOffset));
     if (distance > 1.0) {
         // Ignore fragments outside the light's influence radius
         discard;
     }
-    fragColor = vec4(ubo.pointLights[fragLightIndex].color.rgb, 1.0);
+    float cosDistance = 0.5 * (cos(distance * PI) + 1.0);
+    // Applying the cos distance to the the light's color makes the center of the light a whiter color
+    // and cos distance on the alpha channel makes the light fade away smoothly at the edges
+    fragColor = vec4(ubo.pointLights[fragLightIndex].color.rgb + cosDistance, cosDistance);
 }

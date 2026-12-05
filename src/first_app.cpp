@@ -109,6 +109,7 @@ void FirstApp::run() {
             // render
             renderer.beginSwapChainRenderPass(commandBuffer);
             simpleRenderSystem.renderGameObjects(frameInfo);
+            // point light is transparent so render it after the opaque objects
             pointLightSystem.render(frameInfo);
             renderer.endSwapChainRenderPass(commandBuffer);
             renderer.endFrame();
