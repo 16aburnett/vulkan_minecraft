@@ -5,6 +5,9 @@
 #include "vox_game_object.hpp"
 #include "vox_renderer.hpp"
 #include "vox_window.hpp"
+#include "vox_texture.hpp"
+
+#include <unordered_map>
 
 namespace vox {
 
@@ -23,6 +26,7 @@ public:
 
 private:
     void loadGameObjects();
+    void loadTextures();
 
     VoxWindow window{WIDTH, HEIGHT, "Vox Window"};
     VoxDevice device{window};
@@ -30,6 +34,7 @@ private:
     // note: order of declarations matter, globalPool should be declared after device
     std::unique_ptr<VoxDescriptorPool> globalPool{};
     VoxGameObject::Map gameObjects;
+    std::unordered_map<std::string, std::unique_ptr<VoxTexture>> textures;
 };
 
 } // namespace vox

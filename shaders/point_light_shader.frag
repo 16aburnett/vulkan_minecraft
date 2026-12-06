@@ -9,7 +9,7 @@ struct PointLight {
     vec4 color; // w is intensity
 };
 
-const int MAX_POINT_LIGHTS = 10;
+const int MAX_POINT_LIGHTS = 16;
 layout(set = 0, binding = 0) uniform GlobalUbo {
     mat4 projection;
     mat4 view;

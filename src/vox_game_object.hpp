@@ -1,6 +1,7 @@
 #pragma once
 
 #include "vox_model.hpp"
+#include "vox_texture.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -45,6 +46,8 @@ public:
 
     // Optional components (not all game objects will have these)
     std::shared_ptr<VoxModel> model;
+    // Regular pointer since the texture is managed elsewhere (e.g., in a texture cache)
+    VoxTexture* texture = nullptr;
     // Using pointer to nullptr to signify this instance is not a point light
     std::unique_ptr<PointLightComponent> pointLightComponent = nullptr;
 

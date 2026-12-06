@@ -11,18 +11,19 @@ find_package(Vulkan REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 
-# Tinyobjloader
+# Tinyobjloader: For loading .obj 3D model files
 add_library(tinyobjloader INTERFACE)
-# SYSTEM marks this as a system include dir (-isystem instead of -I), which
-# suppresses compiler warnings originating from this third-party header while
-# still warning normally on our own code that includes it.
+# marked SYSTEM to suppress warnings from this third-party header
 target_include_directories(tinyobjloader SYSTEM INTERFACE "${CMAKE_SOURCE_DIR}/external/tinyobjloader")
+# stb_image: For loading images/textures
+add_library(stb_image INTERFACE)
+target_include_directories(stb_image SYSTEM INTERFACE "${CMAKE_SOURCE_DIR}/external/stb_image")
 
 # ---- Main source code ----
 
 file(GLOB_RECURSE SOURCES ${PROJECT_SOURCE_DIR}/src/*.cpp)
 add_executable(first_app ${SOURCES})
-target_link_libraries(first_app PRIVATE Vulkan::Vulkan glfw glm::glm tinyobjloader)
+target_link_libraries(first_app PRIVATE Vulkan::Vulkan glfw glm::glm tinyobjloader stb_image)
 
 # ---- Shader compilation (GLSL -> SPIR-V) ----
 # find_package(Vulkan) locates glslc for us; Vulkan_GLSLC_EXECUTABLE is set

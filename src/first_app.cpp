@@ -3,6 +3,7 @@
 #include "systems/point_light_system.hpp"
 #include "systems/simple_render_system.hpp"
 #include "keyboard_movement_controller.hpp"
+#include "systems/textured_render_system.hpp"
 #include "vox_buffer.hpp"
 
 #define GLM_FORCE_RADIANS
@@ -20,9 +21,12 @@ namespace vox {
 
 FirstApp::FirstApp() {
     globalPool = VoxDescriptorPool::Builder{device}
-                     .setMaxSets(VoxSwapChain::MAX_FRAMES_IN_FLIGHT)
+                     .setMaxSets(VoxSwapChain::MAX_FRAMES_IN_FLIGHT + 1)
                      .addPoolSize(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VoxSwapChain::MAX_FRAMES_IN_FLIGHT)
+                     .addPoolSize(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VoxSwapChain::MAX_FRAMES_IN_FLIGHT)
                      .build();
+    // Load textures first since game objects may depend on them
+    loadTextures();
     loadGameObjects();
 }
 
@@ -45,11 +49,16 @@ void FirstApp::run() {
         uboBuffers[i]->map();
     }
 
-    // We should probably have a Master Render System that manages all the render systems
+    // Descriptor set layouts
+    // Note: We should probably have a Master Render System that manages all the render systems
     auto globalSetLayout = VoxDescriptorSetLayout::Builder{device}
         .addBinding(0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_ALL_GRAPHICS)
         .build();
+    auto textureSetLayout = VoxDescriptorSetLayout::Builder{device}
+    .addBinding(0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT)
+    .build();
 
+    // Allocate and write descriptor sets
     std::vector<VkDescriptorSet> globalDescriptorSets(VoxSwapChain::MAX_FRAMES_IN_FLIGHT);
     for (int i = 0; i < globalDescriptorSets.size(); ++i) {
         auto bufferInfo = uboBuffers[i]->descriptorInfo();
@@ -57,12 +66,21 @@ void FirstApp::run() {
             .writeBuffer(0, &bufferInfo)
             .build(globalDescriptorSets[i]);
     }
+    VkDescriptorSet textureDescriptorSets;
+    auto texture = textures["block_texture_atlas"].get();
+    auto imageInfo = texture->descriptorInfo();
+    VoxDescriptorWriter(*textureSetLayout, *globalPool)
+        .writeImage(0, &imageInfo)
+        .build(textureDescriptorSets);
 
+    // Create render systems
     SimpleRenderSystem simpleRenderSystem{device, renderer.getSwapChainRenderPass(), globalSetLayout->getDescriptorSetLayout()};
     PointLightSystem pointLightSystem{device, renderer.getSwapChainRenderPass(), globalSetLayout->getDescriptorSetLayout()};
+    TexturedRenderSystem texturedRenderSystem{device, renderer.getSwapChainRenderPass(), globalSetLayout->getDescriptorSetLayout(), textureSetLayout->getDescriptorSetLayout()};
+    
+    // Setup camera and viewer object
     VoxCamera camera{};
     camera.setViewTarget(glm::vec3(-1.f, -2.f, 2.f), glm::vec3(0.0f, 0.0f, 2.5f));
-
     auto viewerObject = VoxGameObject::createGameObject();
     // Start camera a couple steps back from the origin
     viewerObject.transform.translation.z = -2.5f;
@@ -94,6 +112,7 @@ void FirstApp::run() {
                 commandBuffer,
                 camera,
                 globalDescriptorSets[frameIndex],
+                textureDescriptorSets,
                 gameObjects,
             };
 
@@ -109,6 +128,7 @@ void FirstApp::run() {
             // render
             renderer.beginSwapChainRenderPass(commandBuffer);
             simpleRenderSystem.renderGameObjects(frameInfo);
+            texturedRenderSystem.renderGameObjects(frameInfo);
             // point light is transparent so render it after the opaque objects
             pointLightSystem.render(frameInfo);
             renderer.endSwapChainRenderPass(commandBuffer);
@@ -118,6 +138,16 @@ void FirstApp::run() {
 
     // Wait for the device to finish all operations before exiting to ensure proper cleanup.
     vkDeviceWaitIdle(device.device());
+}
+
+void FirstApp::loadTextures() {
+    std::cout << "Loading textures..." << std::endl;
+
+    std::cout << "   Loading block_texture_atlas.png" << std::endl;
+    textures["block_texture_atlas"] = VoxTexture::loadFromFile(device, "textures/block_texture_atlas.png");
+    std::cout << "   Texture loaded: block_texture_atlas.png" << std::endl;
+
+    std::cout << "All textures loaded." << std::endl;
 }
 
 void FirstApp::loadGameObjects() {
@@ -157,14 +187,38 @@ void FirstApp::loadGameObjects() {
     gameObject3.transform.scale = glm::vec3{3.f};
     gameObjects.emplace(gameObject3.getId(), std::move(gameObject3));
 
+    // Ceiling
+    std::shared_ptr<VoxModel> quadModel2 = VoxModel::createModelFromFile(device, "models/quad.obj");
+    std::cout << "Model created: quad.obj" << std::endl;
+    std::cout << "  Vertex count: " << quadModel2->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << quadModel2->getIndexCount() << std::endl;
+    VoxGameObject gameObject4 = VoxGameObject::createGameObject();
+    gameObject4.model = quadModel2;
+    gameObject4.color = {1.0f, 1.0f, 1.0f};
+    gameObject4.transform.translation = {0.0f, -2.0f, 0.0f};
+    gameObject4.transform.scale = glm::vec3{3.f};
+    // Rotate ceiling to face downwards
+    gameObject4.transform.rotation = glm::vec3{glm::pi<float>(), 0.0f, 0.0f};
+    gameObjects.emplace(gameObject4.getId(), std::move(gameObject4));
+
     // Point lights
     std::vector<glm::vec4> pointLightColors = {
-        {1.0f, 1.0f, 1.0f, 1.f},
-        {1.0f, 0.0f, 0.0f, 1.f},
-        {0.0f, 1.0f, 0.0f, 1.f},
-        {0.0f, 0.0f, 1.0f, 1.f},
-        {1.0f, 1.0f, 0.0f, 1.f},
-        {0.0f, 1.0f, 1.0f, 1.f}
+        // {1.0f, 1.0f, 1.0f, 1.f}, // White
+        // Primary colors (RGB)
+        // {1.0f, 0.0f, 0.0f, 1.f}, // Red
+        // {0.0f, 1.0f, 0.0f, 1.f}, // Green
+        // {0.0f, 0.0f, 1.0f, 1.f}, // Blue
+        // Secondary colors (combinations of primary colors)
+        {0.0f, 1.0f, 1.0f, 1.f}, // Cyan = Green + Blue
+        {1.0f, 0.0f, 1.0f, 1.f}, // Magenta = Red + Blue
+        {1.0f, 1.0f, 0.0f, 1.f}, // Yellow = Red + Green
+        // Tertiary colors (combinations of primary and secondary colors)
+        // {1.0f, 0.5f, 0.0f, 1.f}, // Orange = Red + Yellow
+        // {0.5f, 1.0f, 0.0f, 1.f}, // Chartreuse = Green + Yellow
+        // {0.5f, 1.0f, 0.5f, 1.f}, // Spring Green = Green + Cyan
+        // {0.0f, 0.5f, 1.0f, 1.f}, // Azure = Blue + Cyan
+        // {0.5f, 0.0f, 1.0f, 1.f}, // Purple = Blue + Magenta
+        // {1.0f, 0.0f, 0.5f, 1.f}, // Rose = Red + Magenta
     };
 
     for (int i = 0; i < pointLightColors.size(); ++i) {
@@ -178,6 +232,19 @@ void FirstApp::loadGameObjects() {
         pointLight.transform.translation = glm::vec3(rotateLight * glm::vec4(-1.0f, -1.0f, -1.0f, 1.0f));
         gameObjects.emplace(pointLight.getId(), std::move(pointLight));
     }
+    std::cout << "Point lights created: " << pointLightColors.size() << std::endl;
+
+    std::shared_ptr<VoxModel> texturedCubeModel = VoxModel::createModelFromFile(device, "models/textured_cube.obj");
+    std::cout << "Model created: textured_cube.obj" << std::endl;
+    std::cout << "  Vertex count: " << texturedCubeModel->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << texturedCubeModel->getIndexCount() << std::endl;
+    VoxGameObject texturedCube = VoxGameObject::createGameObject();
+    texturedCube.model = texturedCubeModel;
+    texturedCube.texture = textures["block_texture_atlas"].get();
+    texturedCube.color = {1.0f, 1.0f, 1.0f};
+    texturedCube.transform.translation = {0.0f, -0.5f, 0.0f};
+    texturedCube.transform.scale = glm::vec3{0.1f};
+    gameObjects.emplace(texturedCube.getId(), std::move(texturedCube));
 }
 
 } // namespace vox

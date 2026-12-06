@@ -17,7 +17,7 @@ struct PointLight {
     vec4 color; // w is intensity
 };
 
-const int MAX_POINT_LIGHTS = 10;
+const int MAX_POINT_LIGHTS = 16;
 layout(set = 0, binding = 0) uniform GlobalUbo {
     mat4 projection;
     mat4 view;
@@ -30,8 +30,9 @@ layout(set = 0, binding = 0) uniform GlobalUbo {
 const float LIGHT_RADIUS = 0.1;
 
 void main() {
-    int lightIndex = gl_VertexIndex / ubo.numPointLights;
-    int offsetIndex = gl_VertexIndex % 6;
+    int numVerticesPerLight = 6;
+    int lightIndex = gl_VertexIndex / numVerticesPerLight;
+    int offsetIndex = gl_VertexIndex % numVerticesPerLight;
     fragOffset = OFFSETS[offsetIndex];
     fragLightIndex = lightIndex;
     // Convert light position to camera space to make it easier to apply the offset with less operations

@@ -7,7 +7,7 @@
 
 namespace vox {
 
-#define MAX_POINT_LIGHTS 10
+#define MAX_POINT_LIGHTS 16
 
 struct PointLight {
     alignas(16) glm::vec4 position{}; // w is unused
@@ -33,6 +33,7 @@ struct FrameInfo {
     VkCommandBuffer commandBuffer;
     VoxCamera& camera;
     VkDescriptorSet globalDescriptorSet;
+    VkDescriptorSet textureDescriptorSet;
     // Storing a map to all the game objects so any system has access to all the game objects
     VoxGameObject::Map &gameObjects;
 };

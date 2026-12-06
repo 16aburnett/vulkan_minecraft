@@ -528,4 +528,28 @@ void VoxDevice::createImageWithInfo(
   }
 }
 
+void VoxDevice::transitionImageLayout(VkImage image, VkFormat format, VkImageLayout oldLayout, VkImageLayout newLayout) {
+	VkCommandBuffer cmd = beginSingleTimeCommands();
+  VkImageSubresourceRange range;
+  range.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+  range.baseMipLevel = 0;
+  range.levelCount = 1;
+  range.baseArrayLayer = 0;
+  range.layerCount = 1;
+
+  VkImageMemoryBarrier imageBarrier_toTransfer = {};
+  imageBarrier_toTransfer.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+  imageBarrier_toTransfer.oldLayout = oldLayout;
+  imageBarrier_toTransfer.newLayout = newLayout;
+  imageBarrier_toTransfer.image = image;
+  imageBarrier_toTransfer.subresourceRange = range;
+  imageBarrier_toTransfer.srcAccessMask = 0;
+  imageBarrier_toTransfer.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+
+  // A barrier forces future commands of dstStageMask to wait until this image layout transition is complete
+  vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 1, &imageBarrier_toTransfer);
+  
+  endSingleTimeCommands(cmd);
+}
+
 }  // namespace vox

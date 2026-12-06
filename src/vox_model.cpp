@@ -39,8 +39,9 @@ void VoxModel::createVertexBuffer(const std::vector<Vertex>& vertices) {
     VkDeviceSize bufferSize = sizeof(vertices[0]) * vertexCount;
     uint32_t vertexSize = sizeof(vertices[0]);
 
-    // Use a staging buffer to transfer vertex data to the GPU
-    // This works best for static models
+    // GPU cannot read from host heap memory directly (not driver-allocated), so we first
+    // copy into a staging buffer: memory the Vulkan driver allocated as HOST_VISIBLE,
+    // meaning both the CPU (via map/write) and GPU (via DMA) can access it.
     VoxBuffer stagingBuffer{
         device,
         vertexSize,
@@ -48,10 +49,10 @@ void VoxModel::createVertexBuffer(const std::vector<Vertex>& vertices) {
         VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
     };
-
     stagingBuffer.map();
     stagingBuffer.writeToBuffer((void*)vertices.data());
 
+    // Create the GPU-only index buffer
     vertexBuffer = std::make_unique<VoxBuffer>(
         device,
         vertexSize,
@@ -59,7 +60,7 @@ void VoxModel::createVertexBuffer(const std::vector<Vertex>& vertices) {
         VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
     );
-
+    // copy the data from the staging buffer (host) to the GPU buffer (device) across PCIe.
     device.copyBuffer(stagingBuffer.getBuffer(), vertexBuffer->getBuffer(), bufferSize);
 }
 
@@ -76,6 +77,9 @@ void VoxModel::createIndexBuffer(const std::vector<uint32_t>& indices) {
     VkDeviceSize bufferSize = sizeof(indices[0]) * indexCount;
     uint32_t indexSize = sizeof(indices[0]);
 
+    // GPU cannot read from host heap memory directly (not driver-allocated), so we first
+    // copy into a staging buffer: memory the Vulkan driver allocated as HOST_VISIBLE,
+    // meaning both the CPU (via map/write) and GPU (via DMA) can access it.
     VoxBuffer stagingBuffer{
         device,
         indexSize,
@@ -83,18 +87,19 @@ void VoxModel::createIndexBuffer(const std::vector<uint32_t>& indices) {
         VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
     };
-
     stagingBuffer.map();
     stagingBuffer.writeToBuffer((void*)indices.data());
 
+    // Create the GPU-only index buffer
     indexBuffer = std::make_unique<VoxBuffer>(
         device,
         indexSize,
         indexCount,
         VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+        // Using DEVICE-ONLY memory
         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
     );
-
+    // copy the data from the staging buffer (host) to the GPU buffer (device) across PCIe.
     device.copyBuffer(stagingBuffer.getBuffer(), indexBuffer->getBuffer(), bufferSize);
 }
 
@@ -182,9 +187,10 @@ void VoxModel::Builder::loadModel(const std::string& filepath) {
                 };
             }
             if (index.texcoord_index >= 0) {
+                // Flipping the V coordinate to match Vulkan texture coordinate convention
                 vertex.uv = {
                     attrib.texcoords[2 * index.texcoord_index + 0],
-                    attrib.texcoords[2 * index.texcoord_index + 1]
+                    1 - attrib.texcoords[2 * index.texcoord_index + 1]
                 };
             }
             if (uniqueVertices.count(vertex) == 0) {

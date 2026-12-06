@@ -101,3 +101,26 @@ For the Blinn-Phong model, the shininess is controlled by an arbitrary exponent 
 According to Gemini, Blinn Phong is not a Phyisically Based Rendering model since it can ignore the energy conservation law.
 
 Cook-Torrance BRDF is a modern Physically based rendering model for specular lighting that uses continuous texture maps. This might be something to explore on my own if the tutorial doesnt go into it.
+
+# Texturing
+
+https://www.vkguide.dev/docs/chapter_5
+
+- There is no tutorial in the series on Textures so I need to learn how to do this in Vulkan myself or watch a different tutorial series.
+- We already have a memory system with our Buffer class that can migrate memory to the device, so we might be able to copy and tweak this for images. It sounds like images will be slightly different due to other complexities.
+
+- VkImage
+    - stores the actual pixel data
+    - allocate this on the GPU for optimal performance
+    - for the best performance, the image needs a specialized format/layout in memory which can be achieved with VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+- VkImageView
+    - A wrapper to a VkImage instance that stores other relevant info for the image.
+    - This is fine to allocate on the host - maybe the GPU doesnt use this?
+- VkSampler
+    - Completely separate path from a texture / VkImage / VkImageView.
+    - Samplers hold how exactly the texture is accessed in the shader.
+    - You will generally only end up with a few different samplers for an entire engine (not one per texture it seems).
+    - The tutorial mentions multiple ways to bind samplers to shaders but it only goes through VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER
+    - We will need an image view for a particular image and a sampler for how to access that image
+
+- the tutorial uses the stb_image library to load textures

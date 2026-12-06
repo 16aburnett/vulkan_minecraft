@@ -88,6 +88,8 @@ void SimpleRenderSystem::renderGameObjects(FrameInfo &frameInfo) {
     for (auto &[id, gameObject] : frameInfo.gameObjects) {
         // Ignore game objects that do not have a model (e.g., point lights)
         if (gameObject.model == nullptr) continue;
+        // Ignore game objects that have a texture
+        if (gameObject.texture != nullptr) continue;
 
         SimplePushConstantData push{};
         push.modelMatrix = gameObject.transform.mat4();
