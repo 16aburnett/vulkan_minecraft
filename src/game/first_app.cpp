@@ -4,7 +4,7 @@
 #include "systems/simple_render_system.hpp"
 #include "keyboard_movement_controller.hpp"
 #include "systems/textured_render_system.hpp"
-#include "vox_buffer.hpp"
+#include "../engine/vox_buffer.hpp"
 
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE

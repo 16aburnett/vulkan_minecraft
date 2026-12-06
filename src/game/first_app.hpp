@@ -1,11 +1,11 @@
 #pragma once
 
-#include "vox_descriptor.hpp"
-#include "vox_device.hpp"
+#include "../engine/vox_descriptor.hpp"
+#include "../engine/vox_device.hpp"
 #include "vox_game_object.hpp"
-#include "vox_renderer.hpp"
-#include "vox_window.hpp"
-#include "vox_texture.hpp"
+#include "../engine/vox_renderer.hpp"
+#include "../engine/vox_window.hpp"
+#include "../engine/vox_texture.hpp"
 
 #include <unordered_map>
 

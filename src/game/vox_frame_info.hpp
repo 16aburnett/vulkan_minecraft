@@ -1,6 +1,6 @@
 #pragma once
 
-#include "vox_camera.hpp"
+#include "../engine/vox_camera.hpp"
 #include "vox_game_object.hpp"
 
 #include <vulkan/vulkan.h>

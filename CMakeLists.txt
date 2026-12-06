@@ -21,7 +21,7 @@ target_include_directories(stb_image SYSTEM INTERFACE "${CMAKE_SOURCE_DIR}/exter
 
 # ---- Main source code ----
 
-file(GLOB_RECURSE SOURCES ${PROJECT_SOURCE_DIR}/src/*.cpp)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cpp)
 add_executable(first_app ${SOURCES})
 target_link_libraries(first_app PRIVATE Vulkan::Vulkan glfw glm::glm tinyobjloader stb_image)
 
