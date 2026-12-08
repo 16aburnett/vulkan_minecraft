@@ -96,6 +96,7 @@ void VoxPipeline::defaultPipelineConfigInfo(PipelineConfigInfo& configInfo) {
     configInfo.dynamicStateInfo.pDynamicStates = configInfo.dynamicStatesEnables.data();
     configInfo.dynamicStateInfo.flags = 0;
 
+    // Note: this should not be hardcoded to VoxModel
     configInfo.bindingDescriptions = VoxModel::Vertex::getBindingDescriptions();
     configInfo.attributeDescriptions = VoxModel::Vertex::getAttributeDescriptions();
 }

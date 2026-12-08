@@ -124,3 +124,62 @@ https://www.vkguide.dev/docs/chapter_5
     - We will need an image view for a particular image and a sampler for how to access that image
 
 - the tutorial uses the stb_image library to load textures
+
+# Rendering the Minecraft world
+
+- break up the world into chunks
+- each chunk is 1 draw call
+- on the CPU, we build the geometry for the chunk, ignoring faces that are hidden to save space and time
+- instancing does not sound like the correct thing for this
+    - in the threejs minecraft clone I made, I was using an instanced mesh of a quad for the block faces and this gave a huge speedup since it reduced down to a single draw call
+    - but this was still super wasteful.
+    - 72+ bytes per quad
+    - and is not set up to be a good fit for greedy meshing
+    - and might not support frustum culling
+- merged chunk geometry
+    - ~16-32 bytes per quad (or less with bit-packing!)
+    - fits with greedy meshing (although i might need more details)
+    - per-chunk bounding box for frustum culling
+
+What we should store per vertex
+```cpp
+struct ChunkVertex {
+    glm::vec3 localPos;   // 12 bytes (local chunk position, e.g., 0..16)
+    uint32_t  normalId;   // 4 bytes  (0..5 for +X, -X, +Y, -Y, +Z, -Z)
+    uint32_t  textureId;  // 4 bytes  (index into your 2D Texture Array)
+    float     light;      // 4 bytes  (combined sky/block light + AO factor)
+}; // Total: 24 bytes per vertex
+```
+
+And then pass the global position of the chunk as a push constant! this keeps localPos from overflowing or dropping in accuracy.
+
+Gemini recommends using a 2D texture array instead of a texture atlas since it works better with greedy meshing and mipmapping far away chunks. Although, I do like working with a texture atlas so it might be fine to start with that first.
+
+- Even with a texture atlas, it stills seems like a nice optimization to only pass a texture ID and to do the id to texture uv on the gpu to save some more space. We kind of do this in threejs where we just hardcode the tile indices and have a function to convert to uv, but we do that on the CPU. and you dont need 2 indicies, just 1 and add the texture atlas size as a constant so you know when to wrap to the next row. It probably doesnt even need to be an uint32 since I doubt there will be millions of block textures, but uint8 (255 elems) might be too small.
+
+- actually, maybe scratch the textureId thing initially, and make that change later.
+- for the shader code it is simpler to just pass the uv per texture
+
+Chunk size
+- threejs sized chunks at 16xWORLD_HEIGHTx16
+- this was great for minimizing draw calls, but according to Gemini, draw calls are less of an overhead for Vulkan especially if we do indirect draw calls which can batch multiple calls into one.
+- smaller chunk sizes also allow us to completely ignore entire chunks that are entirely underground or entirely air
+- smaller chunk sizes would only require rebuilding the chunk cube when blocks are mined/placed in that specific chunk
+- smaller chunk sizes also 
+- We can also bump up the size of a chunk to 32x32x32 to cut down on draw calls
+- i believe minecraft does these cubic chunks as well
+- I do not know what size is best for performance. it might be good to experiment
+- I will add that chunk sizes felt small in the threejs minecraft clone and make it 
+
+## World
+Once we have a chunk able to render, we add another layer on top for managing the world, similar to the threejs clone.
+
+General class for the world manager:
+
+```cpp
+class World {
+    TerrainGenerator terrainGenerator;
+    Map<Chunk> loadedChunks;
+};
+
+```

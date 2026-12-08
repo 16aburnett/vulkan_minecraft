@@ -14,7 +14,18 @@ void VoxCamera::setOrthographicProjection(float left, float right, float top, fl
     projectionMatrix[3][1] = -(bottom + top) / (bottom - top);
     projectionMatrix[3][2] = -near / (far - near);
 }
- 
+
+// void VoxCamera::setOrthographicProjectionRightHanded(float left, float right, float top, float bottom, float near, float far) {
+//     // Set up an orthographic projection matrix with a right-handed coordinate system and -Z forward, +Y up
+//     projectionMatrix = glm::mat4{1.0f};
+//     projectionMatrix[0][0] = 2.f / (right - left);
+//     projectionMatrix[1][1] = -2.f / (top - bottom);           // Negated so +Y (top) maps to top of screen (-1 NDC)
+//     projectionMatrix[2][2] = -1.f / (far - near);             // Negated so -Z (forward) maps into [0, 1] depth
+//     projectionMatrix[3][0] = -(right + left) / (right - left);
+//     projectionMatrix[3][1] = (top + bottom) / (top - bottom); // Adjusted sign to match flipped Y
+//     projectionMatrix[3][2] = -near / (far - near);
+// }
+
 void VoxCamera::setPerspectiveProjection(float fovy, float aspect, float near, float far) {
     assert(glm::abs(aspect - std::numeric_limits<float>::epsilon()) > 0.0f);
     const float tanHalfFovy = tan(fovy / 2.f);
@@ -25,6 +36,18 @@ void VoxCamera::setPerspectiveProjection(float fovy, float aspect, float near, f
     projectionMatrix[2][3] = 1.f;
     projectionMatrix[3][2] = -(far * near) / (far - near);
 }
+
+// void VoxCamera::setPerspectiveProjectionRightHanded(float fovy, float aspect, float near, float far) {
+//     assert(glm::abs(aspect - std::numeric_limits<float>::epsilon()) > 0.0f);
+//     const float tanHalfFovy = tan(fovy / 2.f);
+//     // Set up a perspective projection matrix with a right-handed coordinate system and -Z forward, +Y up
+//     projectionMatrix = glm::mat4{0.0f};
+//     projectionMatrix[0][0] = 1.f / (aspect * tanHalfFovy);
+//     projectionMatrix[1][1] = -1.f / (tanHalfFovy);         // Flips Y so +Y is up
+//     projectionMatrix[2][2] = -far / (far - near);          // Negated for -Z forward
+//     projectionMatrix[2][3] = -1.f;                         // Negated for right-handed -Z
+//     projectionMatrix[3][2] = -(far * near) / (far - near);
+// }
 
 void VoxCamera::setViewDirection(glm::vec3 position, glm::vec3 direction, glm::vec3 up) {
     const glm::vec3 w{glm::normalize(direction)};

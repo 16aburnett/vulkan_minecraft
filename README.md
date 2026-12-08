@@ -92,3 +92,8 @@ cmake --build build
 Shaders (`shaders/*.vert`/`*.frag`) are automatically compiled to SPIR-V by
 CMake via `glslc`; editing a shader and rebuilding recompiles only that
 shader.
+
+```bash
+cmake -G Ninja -B build && cmake --build build
+./build/first_app.exe
+```
