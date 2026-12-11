@@ -1,6 +1,7 @@
 #include "chunk.hpp"
 
-#include "block_ids.hpp"
+#include "block_id.hpp"
+#include "block_static_data.hpp"
 
 namespace vox {
 
@@ -64,20 +65,93 @@ void Chunk::generateMesh() {
         indices.push_back(startIndex + 3);
         indices.push_back(startIndex + 0);
     };
-    
-    // Temp: just generate a single block for now
-    // +Z face (Front, facing +Z toward viewer)
-    addFace({0.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, 3);
-    // -Z face (Back, facing -Z away from viewer)
-    addFace({1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, 3);
-    // +X face (Right)
-    addFace({1.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, 3);
-    // -X face (Left)
-    addFace({0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, {-1.0f, 0.0f, 0.0f}, 3);
-    // +Y face (Top)
-    addFace({0.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, 4);
-    // -Y face (Bottom)
-    addFace({0.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, -1.0f, 0.0f}, 2);
+
+    for (int i = 0; i < CHUNK_SIZE; ++i) {
+        for (int j = 0; j < CHUNK_SIZE; ++j) {
+            for (int k = 0; k < CHUNK_SIZE; ++k) {
+                // Ensure there is a block to render
+                if (getBlockId(i, j, k) == BlockId::Air) continue;
+                // +Z face (Front, facing +Z toward viewer)
+                const bool hasFrontNeighbor = k + 1 < CHUNK_SIZE;
+                const bool isFrontFaceVisible = !hasFrontNeighbor || getBlockId(i, j, k + 1) == BlockId::Air;
+                if (isFrontFaceVisible) {
+                    addFace(
+                        {i + 0.0f, j + 0.0f, k + 1.0f},
+                        {i + 1.0f, j + 0.0f, k + 1.0f},
+                        {i + 1.0f, j + 1.0f, k + 1.0f},
+                        {i + 0.0f, j + 1.0f, k + 1.0f},
+                        {0.0f, 0.0f, 1.0f},
+                        blockStaticData[getBlockId(i, j, k)].textureIds.front
+                    );
+                }
+                // -Z face (Back, facing -Z away from viewer)
+                const bool hasBackNeighbor = k - 1 >= 0;
+                const bool isBackFaceVisible = !hasBackNeighbor || getBlockId(i, j, k - 1) == BlockId::Air;
+                if (isBackFaceVisible) {
+                    addFace(
+                        {i + 1.0f, j + 0.0f, k + 0.0f},
+                        {i + 0.0f, j + 0.0f, k + 0.0f},
+                        {i + 0.0f, j + 1.0f, k + 0.0f},
+                        {i + 1.0f, j + 1.0f, k + 0.0f},
+                        {0.0f, 0.0f, -1.0f},
+                        blockStaticData[getBlockId(i, j, k)].textureIds.back
+                    );
+                }
+                // +X face (Right)
+                const bool hasRightNeighbor = i + 1 < CHUNK_SIZE;
+                const bool isRightFaceVisible = !hasRightNeighbor || getBlockId(i + 1, j, k) == BlockId::Air;
+                if (isRightFaceVisible) {
+                    addFace(
+                        {i + 1.0f, j + 0.0f, k + 1.0f},
+                        {i + 1.0f, j + 0.0f, k + 0.0f},
+                        {i + 1.0f, j + 1.0f, k + 0.0f},
+                        {i + 1.0f, j + 1.0f, k + 1.0f},
+                        {1.0f, 0.0f, 0.0f},
+                        blockStaticData[getBlockId(i, j, k)].textureIds.right
+                    );
+                }
+                // -X face (Left)
+                const bool hasLeftNeighbor = i - 1 >= 0;
+                const bool isLeftFaceVisible = !hasLeftNeighbor || getBlockId(i - 1, j, k) == BlockId::Air;
+                if (isLeftFaceVisible) {
+                    addFace(
+                        {i + 0.0f, j + 0.0f, k + 0.0f},
+                        {i + 0.0f, j + 0.0f, k + 1.0f},
+                        {i + 0.0f, j + 1.0f, k + 1.0f},
+                        {i + 0.0f, j + 1.0f, k + 0.0f},
+                        {-1.0f, 0.0f, 0.0f},
+                        blockStaticData[getBlockId(i, j, k)].textureIds.left
+                    );
+                }
+                // +Y face (Top)
+                const bool hasTopNeighbor = j + 1 < CHUNK_SIZE;
+                const bool isTopFaceVisible = !hasTopNeighbor || getBlockId(i, j + 1, k) == BlockId::Air;
+                if (isTopFaceVisible) {
+                    addFace(
+                        {i + 0.0f, j + 1.0f, k + 1.0f},
+                        {i + 1.0f, j + 1.0f, k + 1.0f},
+                        {i + 1.0f, j + 1.0f, k + 0.0f},
+                        {i + 0.0f, j + 1.0f, k + 0.0f},
+                        {0.0f, 1.0f, 0.0f},
+                        blockStaticData[getBlockId(i, j, k)].textureIds.top
+                    );
+                }
+                // -Y face (Bottom)
+                const bool hasBottomNeighbor = j - 1 >= 0;
+                const bool isBottomFaceVisible = !hasBottomNeighbor || getBlockId(i, j - 1, k) == BlockId::Air;
+                if (isBottomFaceVisible) {
+                    addFace(
+                        {i + 0.0f, j + 0.0f, k + 0.0f},
+                        {i + 1.0f, j + 0.0f, k + 0.0f},
+                        {i + 1.0f, j + 0.0f, k + 1.0f},
+                        {i + 0.0f, j + 0.0f, k + 1.0f},
+                        {0.0f, -1.0f, 0.0f},
+                        blockStaticData[getBlockId(i, j, k)].textureIds.bottom
+                    );
+                }
+            }
+        }
+    }
 
     // Migrate the generated vertices and indices to GPU buffers
     createVertexBuffer(vertices);

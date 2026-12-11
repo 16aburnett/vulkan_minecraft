@@ -1,6 +1,6 @@
 #pragma once
 
-#include "block_ids.hpp"
+#include "block_id.hpp"
 #include "../../engine/vox_buffer.hpp"
 #include "../../engine/vox_texture.hpp"
 #include "../vox_game_object.hpp"
