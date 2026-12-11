@@ -37,157 +37,47 @@ void Chunk::generateMesh() {
 
     std::vector<ChunkVertex> vertices;
     std::vector<uint32_t> indices;
+
+    const int tileSizePixels = 16;
+    const int atlasWidthPixels = 160;
+    const int atlasHeightPixels = 320;
+    const int atlasWidthIndices = atlasWidthPixels / tileSizePixels;
+    const int atlasHeightIndices = atlasHeightPixels / tileSizePixels;
+    auto addFace = [&](glm::vec3 position0, glm::vec3 position1, glm::vec3 position2, glm::vec3 position3, glm::vec3 normal, int textureId) {
+        const int texCoordIndexU = textureId % atlasWidthIndices;
+        const int texCoordIndexV = textureId / atlasWidthIndices;
+        const float texCoordMinX = float(texCoordIndexU * tileSizePixels) / float(atlasWidthPixels);
+        const float texCoordMinY = float(texCoordIndexV * tileSizePixels) / float(atlasHeightPixels);
+        const float texCoordMaxX = texCoordMinX + float(tileSizePixels) / float(atlasWidthPixels);
+        const float texCoordMaxY = texCoordMinY + float(tileSizePixels) / float(atlasHeightPixels);
+
+        const size_t startIndex = vertices.size();
+        vertices.push_back(ChunkVertex{position0, normal, {texCoordMinX, texCoordMaxY}});
+        vertices.push_back(ChunkVertex{position1, normal, {texCoordMaxX, texCoordMaxY}});
+        vertices.push_back(ChunkVertex{position2, normal, {texCoordMaxX, texCoordMinY}});
+        vertices.push_back(ChunkVertex{position3, normal, {texCoordMinX, texCoordMinY}});
+
+        indices.push_back(startIndex + 0);
+        indices.push_back(startIndex + 1);
+        indices.push_back(startIndex + 2);
+        indices.push_back(startIndex + 2);
+        indices.push_back(startIndex + 3);
+        indices.push_back(startIndex + 0);
+    };
     
     // Temp: just generate a single block for now
-    // Front face
-    {
-    const int textureId = 3; // Grass side texture
-    const int tileSizePixels = 16;
-    const int atlasWidthPixels = 160;
-    const int atlasHeightPixels = 320;
-    const int atlasWidthIndices = atlasWidthPixels / tileSizePixels;
-    const int atlasHeightIndices = atlasHeightPixels / tileSizePixels;
-    const int texCoordIndexU = textureId % atlasWidthIndices;
-    const int texCoordIndexV = textureId / atlasWidthIndices;
-    const float texCoordBaseX = float(texCoordIndexU * tileSizePixels) / float(atlasWidthPixels);
-    const float texCoordBaseY = float(texCoordIndexV * tileSizePixels) / float(atlasHeightPixels);
-    vertices.push_back(ChunkVertex{{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, {texCoordBaseX, texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 1.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    vertices.push_back(ChunkVertex{{0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, {texCoordBaseX, texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    // Add indices for the front face
-    indices.push_back(0);
-    indices.push_back(1);
-    indices.push_back(2);
-    indices.push_back(2);
-    indices.push_back(3);
-    indices.push_back(0);
-    }
-
-    // Right face
-    {
-    const int textureId = 3; // Grass side texture
-    const int tileSizePixels = 16;
-    const int atlasWidthPixels = 160;
-    const int atlasHeightPixels = 320;
-    const int atlasWidthIndices = atlasWidthPixels / tileSizePixels;
-    const int atlasHeightIndices = atlasHeightPixels / tileSizePixels;
-    const int texCoordIndexU = textureId % atlasWidthIndices;
-    const int texCoordIndexV = textureId / atlasWidthIndices;
-    const float texCoordBaseX = float(texCoordIndexU * tileSizePixels) / float(atlasWidthPixels);
-    const float texCoordBaseY = float(texCoordIndexV * tileSizePixels) / float(atlasHeightPixels);
-    vertices.push_back(ChunkVertex{{1.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {texCoordBaseX, texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 1.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    vertices.push_back(ChunkVertex{{1.0f, 1.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {texCoordBaseX, texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    // Add indices for the front face
-    indices.push_back(4);
-    indices.push_back(5);
-    indices.push_back(6);
-    indices.push_back(6);
-    indices.push_back(7);
-    indices.push_back(4);
-    }
-
-    // Back face
-    {
-    const int textureId = 3; // Grass side texture
-    const int tileSizePixels = 16;
-    const int atlasWidthPixels = 160;
-    const int atlasHeightPixels = 320;
-    const int atlasWidthIndices = atlasWidthPixels / tileSizePixels;
-    const int atlasHeightIndices = atlasHeightPixels / tileSizePixels;
-    const int texCoordIndexU = textureId % atlasWidthIndices;
-    const int texCoordIndexV = textureId / atlasWidthIndices;
-    const float texCoordBaseX = float(texCoordIndexU * tileSizePixels) / float(atlasWidthPixels);
-    const float texCoordBaseY = float(texCoordIndexV * tileSizePixels) / float(atlasHeightPixels);
-    vertices.push_back(ChunkVertex{{0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, {texCoordBaseX, texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    vertices.push_back(ChunkVertex{{0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, {texCoordBaseX, texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    // Add indices for the back face
-    indices.push_back(8);
-    indices.push_back(9);
-    indices.push_back(10);
-    indices.push_back(10);
-    indices.push_back(11);
-    indices.push_back(8);
-    }
-
-    // Left face
-    {
-    const int textureId = 3; // Grass block side texture
-    const int tileSizePixels = 16;
-    const int atlasWidthPixels = 160;
-    const int atlasHeightPixels = 320;
-    const int atlasWidthIndices = atlasWidthPixels / tileSizePixels;
-    const int atlasHeightIndices = atlasHeightPixels / tileSizePixels;
-    const int texCoordIndexU = textureId % atlasWidthIndices;
-    const int texCoordIndexV = textureId / atlasWidthIndices;
-    const float texCoordBaseX = float(texCoordIndexU * tileSizePixels) / float(atlasWidthPixels);
-    const float texCoordBaseY = float(texCoordIndexV * tileSizePixels) / float(atlasHeightPixels);
-    vertices.push_back(ChunkVertex{{0.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {texCoordBaseX, texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{0.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{0.0f, 1.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    vertices.push_back(ChunkVertex{{0.0f, 1.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {texCoordBaseX, texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    // Add indices for the left face
-    indices.push_back(12);
-    indices.push_back(13);
-    indices.push_back(14);
-    indices.push_back(14);
-    indices.push_back(15);
-    indices.push_back(12);
-    }
-
-    // Top face
-    {
-    const int textureId = 4; // Grass block top texture
-    const int tileSizePixels = 16;
-    const int atlasWidthPixels = 160;
-    const int atlasHeightPixels = 320;
-    const int atlasWidthIndices = atlasWidthPixels / tileSizePixels;
-    const int atlasHeightIndices = atlasHeightPixels / tileSizePixels;
-    const int texCoordIndexU = textureId % atlasWidthIndices;
-    const int texCoordIndexV = textureId / atlasWidthIndices;
-    const float texCoordBaseX = float(texCoordIndexU * tileSizePixels) / float(atlasWidthPixels);
-    const float texCoordBaseY = float(texCoordIndexV * tileSizePixels) / float(atlasHeightPixels);
-    vertices.push_back(ChunkVertex{{0.0f, 0.0f, 0.0f}, {0.0f, -1.0f, 0.0f}, {texCoordBaseX, texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 0.0f, 0.0f}, {0.0f, -1.0f, 0.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 0.0f, 1.0f}, {0.0f, -1.0f, 0.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    vertices.push_back(ChunkVertex{{0.0f, 0.0f, 1.0f}, {0.0f, -1.0f, 0.0f}, {texCoordBaseX, texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    // Add indices for the top face
-    indices.push_back(16);
-    indices.push_back(17);
-    indices.push_back(18);
-    indices.push_back(18);
-    indices.push_back(19);
-    indices.push_back(16);
-    }
-
-    // Bottom face
-    {
-    const int textureId = 2; // Dirt texture
-    const int tileSizePixels = 16;
-    const int atlasWidthPixels = 160;
-    const int atlasHeightPixels = 320;
-    const int atlasWidthIndices = atlasWidthPixels / tileSizePixels;
-    const int atlasHeightIndices = atlasHeightPixels / tileSizePixels;
-    const int texCoordIndexU = textureId % atlasWidthIndices;
-    const int texCoordIndexV = textureId / atlasWidthIndices;
-    const float texCoordBaseX = float(texCoordIndexU * tileSizePixels) / float(atlasWidthPixels);
-    const float texCoordBaseY = float(texCoordIndexV * tileSizePixels) / float(atlasHeightPixels);
-    vertices.push_back(ChunkVertex{{0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {texCoordBaseX, texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY}});
-    vertices.push_back(ChunkVertex{{1.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, {texCoordBaseX + float(tileSizePixels) / float(atlasWidthPixels), texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    vertices.push_back(ChunkVertex{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, {texCoordBaseX, texCoordBaseY + float(tileSizePixels) / float(atlasHeightPixels)}});
-    // Add indices for the bottom face
-    indices.push_back(20);
-    indices.push_back(21);
-    indices.push_back(22);
-    indices.push_back(22);
-    indices.push_back(23);
-    indices.push_back(20);
-    }
+    // +Z face (Front, facing +Z toward viewer)
+    addFace({0.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, 3);
+    // -Z face (Back, facing -Z away from viewer)
+    addFace({1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, 3);
+    // +X face (Right)
+    addFace({1.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, 3);
+    // -X face (Left)
+    addFace({0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, {-1.0f, 0.0f, 0.0f}, 3);
+    // +Y face (Top)
+    addFace({0.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, 4);
+    // -Y face (Bottom)
+    addFace({0.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, -1.0f, 0.0f}, 2);
 
     // Migrate the generated vertices and indices to GPU buffers
     createVertexBuffer(vertices);

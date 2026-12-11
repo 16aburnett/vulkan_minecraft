@@ -6,6 +6,10 @@
 
 namespace vox {
 
+/**
+ * @brief A simple camera class for handling view and projection matrices.
+ * @note This camera class uses a right-handed coordinate system with Y-up convention.
+ */
 class VoxCamera {
 public:
     VoxCamera() = default;
@@ -15,9 +19,9 @@ public:
     void setPerspectiveProjection(float fovy, float aspect, float near, float far);
 
     // Set the camera's position and orientation using a direction vector.
-    void setViewDirection(glm::vec3 position, glm::vec3 direction, glm::vec3 up = glm::vec3(0.0f, -1.0f, 0.0f));
+    void setViewDirection(glm::vec3 position, glm::vec3 direction, glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f));
     // Set the camera's position and orientation to look at a specific target point in space.
-    void setViewTarget(glm::vec3 position, glm::vec3 target, glm::vec3 up = glm::vec3(0.0f, -1.0f, 0.0f));
+    void setViewTarget(glm::vec3 position, glm::vec3 target, glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f));
     // Set the camera's position and orientation using YXZ Euler angles.
     void setViewYXZ(glm::vec3 position, glm::vec3 rotation);
 

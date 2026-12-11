@@ -67,7 +67,7 @@ void PointLightSystem::update(FrameInfo &frameInfo, GlobalUBO &ubo) {
     auto rotateLight = glm::rotate(
         glm::mat4(1.0f),
         frameInfo.frameTime,
-        {0.0f, -1.0f, 0.0f}
+        {0.0f, 1.0f, 0.0f}
     );
 
     // Sort lights by distance to the camera for proper alpha blending

@@ -41,7 +41,8 @@ void VoxPipeline::defaultPipelineConfigInfo(PipelineConfigInfo& configInfo) {
     configInfo.rasterizationInfo.lineWidth = 1.0f;
     // FIXME: Enable back-face culling if needed for performance and correctness
     configInfo.rasterizationInfo.cullMode = VK_CULL_MODE_NONE;
-    configInfo.rasterizationInfo.frontFace = VK_FRONT_FACE_CLOCKWISE;
+    // Counter-clockwise vertices are considered the front face in a right-handed Y-up coordinate system.
+    configInfo.rasterizationInfo.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
     configInfo.rasterizationInfo.depthBiasEnable = VK_FALSE;
     configInfo.rasterizationInfo.depthBiasConstantFactor = 0.0f;  // Optional
     configInfo.rasterizationInfo.depthBiasClamp = 0.0f;           // Optional

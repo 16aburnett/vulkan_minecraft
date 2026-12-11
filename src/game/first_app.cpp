@@ -92,10 +92,10 @@ void FirstApp::run() {
     
     // Setup camera and viewer object
     VoxCamera camera{};
-    camera.setViewTarget(glm::vec3(-1.f, -2.f, 2.f), glm::vec3(0.0f, 0.0f, 2.5f));
+    camera.setViewTarget(glm::vec3(-1.f, 2.f, 2.f), glm::vec3(0.0f, 0.0f, -2.5f));
     auto viewerObject = VoxGameObject::createGameObject();
     // Start camera a couple steps back from the origin
-    viewerObject.transform.translation.z = -2.5f;
+    viewerObject.transform.translation.z = 2.5f;
     KeyboardMovementController cameraController{};
 
     auto currentTime = std::chrono::high_resolution_clock::now();
@@ -164,55 +164,57 @@ void FirstApp::loadTextures() {
 }
 
 void FirstApp::loadGameObjects() {
-    // // Smooth vase model
-    // std::shared_ptr<VoxModel> smoothVaseModel = VoxModel::createModelFromFile(device, "models/smooth_vase.obj");
-    // std::cout << "Model created: smooth_vase.obj" << std::endl;
-    // std::cout << "  Vertex count: " << smoothVaseModel->getVertexCount() << std::endl;
-    // std::cout << "  Index count: " << smoothVaseModel->getIndexCount() << std::endl;
-    // VoxGameObject gameObject = VoxGameObject::createGameObject();
-    // gameObject.model = smoothVaseModel;
-    // gameObject.color = {1.0f, 1.0f, 1.0f};
-    // gameObject.transform.translation = {-0.5f, 0.5f, 0.0f};
-    // gameObject.transform.scale = glm::vec3{3.f, 2.f, 3.f};
-    // gameObjects.emplace(gameObject.getId(), std::move(gameObject));
+    // Smooth vase model
+    std::shared_ptr<VoxModel> smoothVaseModel = VoxModel::createModelFromFile(device, "models/smooth_vase.obj");
+    std::cout << "Model created: smooth_vase.obj" << std::endl;
+    std::cout << "  Vertex count: " << smoothVaseModel->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << smoothVaseModel->getIndexCount() << std::endl;
+    VoxGameObject gameObject = VoxGameObject::createGameObject();
+    gameObject.model = smoothVaseModel;
+    gameObject.color = {1.0f, 1.0f, 1.0f};
+    gameObject.transform.translation = {-0.5f, -0.5f, 0.0f};
+    // Rotate for right handedness
+    gameObject.transform.rotation = glm::vec3{glm::pi<float>(), 0.0f, 0.0f};
+    gameObject.transform.scale = glm::vec3{3.f, 2.f, 3.f};
+    gameObjects.emplace(gameObject.getId(), std::move(gameObject));
 
-    // // Flat vase model
-    // std::shared_ptr<VoxModel> flatVaseModel = VoxModel::createModelFromFile(device, "models/flat_vase.obj");
-    // std::cout << "Model created: flat_vase.obj" << std::endl;
-    // std::cout << "  Vertex count: " << flatVaseModel->getVertexCount() << std::endl;
-    // std::cout << "  Index count: " << flatVaseModel->getIndexCount() << std::endl;
-    // VoxGameObject gameObject2 = VoxGameObject::createGameObject();
-    // gameObject2.model = flatVaseModel;
-    // gameObject2.color = {1.0f, 1.0f, 1.0f};
-    // gameObject2.transform.translation = {0.5f, 0.5f, 0.0f};
-    // gameObject2.transform.scale = glm::vec3{3.f, 2.f, 3.f};
-    // gameObjects.emplace(gameObject2.getId(), std::move(gameObject2));
+    // Flat vase model
+    std::shared_ptr<VoxModel> flatVaseModel = VoxModel::createModelFromFile(device, "models/flat_vase.obj");
+    std::cout << "Model created: flat_vase.obj" << std::endl;
+    std::cout << "  Vertex count: " << flatVaseModel->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << flatVaseModel->getIndexCount() << std::endl;
+    VoxGameObject gameObject2 = VoxGameObject::createGameObject();
+    gameObject2.model = flatVaseModel;
+    gameObject2.color = {1.0f, 1.0f, 1.0f};
+    gameObject2.transform.translation = {0.5f, -0.5f, 0.0f};
+    gameObject2.transform.rotation = glm::vec3{glm::pi<float>(), 0.0f, 0.0f};
+    gameObject2.transform.scale = glm::vec3{3.f, 2.f, 3.f};
+    gameObjects.emplace(gameObject2.getId(), std::move(gameObject2));
 
-    // // Floor
-    // std::shared_ptr<VoxModel> quadModel = VoxModel::createModelFromFile(device, "models/quad.obj");
-    // std::cout << "Model created: quad.obj" << std::endl;
-    // std::cout << "  Vertex count: " << quadModel->getVertexCount() << std::endl;
-    // std::cout << "  Index count: " << quadModel->getIndexCount() << std::endl;
-    // VoxGameObject gameObject3 = VoxGameObject::createGameObject();
-    // gameObject3.model = quadModel;
-    // gameObject3.color = {1.0f, 1.0f, 1.0f};
-    // gameObject3.transform.translation = {0.0f, 0.75f, 0.0f};
-    // gameObject3.transform.scale = glm::vec3{3.f};
-    // gameObjects.emplace(gameObject3.getId(), std::move(gameObject3));
+    // Floor
+    std::shared_ptr<VoxModel> quadModel = VoxModel::createModelFromFile(device, "models/quad.obj");
+    std::cout << "Model created: quad.obj" << std::endl;
+    std::cout << "  Vertex count: " << quadModel->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << quadModel->getIndexCount() << std::endl;
+    VoxGameObject gameObject3 = VoxGameObject::createGameObject();
+    gameObject3.model = quadModel;
+    gameObject3.color = {1.0f, 1.0f, 1.0f};
+    gameObject3.transform.translation = {0.0f, -0.75f, 0.0f};
+    gameObject3.transform.rotation = glm::vec3{glm::pi<float>(), 0.0f, 0.0f};
+    gameObject3.transform.scale = glm::vec3{3.f};
+    gameObjects.emplace(gameObject3.getId(), std::move(gameObject3));
 
-    // // Ceiling
-    // std::shared_ptr<VoxModel> quadModel2 = VoxModel::createModelFromFile(device, "models/quad.obj");
-    // std::cout << "Model created: quad.obj" << std::endl;
-    // std::cout << "  Vertex count: " << quadModel2->getVertexCount() << std::endl;
-    // std::cout << "  Index count: " << quadModel2->getIndexCount() << std::endl;
-    // VoxGameObject gameObject4 = VoxGameObject::createGameObject();
-    // gameObject4.model = quadModel2;
-    // gameObject4.color = {1.0f, 1.0f, 1.0f};
-    // gameObject4.transform.translation = {0.0f, -2.0f, 0.0f};
-    // gameObject4.transform.scale = glm::vec3{3.f};
-    // // Rotate ceiling to face downwards
-    // gameObject4.transform.rotation = glm::vec3{glm::pi<float>(), 0.0f, 0.0f};
-    // gameObjects.emplace(gameObject4.getId(), std::move(gameObject4));
+    // Ceiling
+    std::shared_ptr<VoxModel> quadModel2 = VoxModel::createModelFromFile(device, "models/quad.obj");
+    std::cout << "Model created: quad.obj" << std::endl;
+    std::cout << "  Vertex count: " << quadModel2->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << quadModel2->getIndexCount() << std::endl;
+    VoxGameObject gameObject4 = VoxGameObject::createGameObject();
+    gameObject4.model = quadModel2;
+    gameObject4.color = {1.0f, 1.0f, 1.0f};
+    gameObject4.transform.translation = {0.0f, 2.0f, 0.0f};
+    gameObject4.transform.scale = glm::vec3{3.f};
+    gameObjects.emplace(gameObject4.getId(), std::move(gameObject4));
 
     // Point lights
     std::vector<glm::vec4> pointLightColors = {
@@ -240,24 +242,25 @@ void FirstApp::loadGameObjects() {
         auto rotateLight = glm::rotate(
             glm::mat4(1.0f),
             (i * glm::two_pi<float>()) / pointLightColors.size(),
-            {0.0f, -1.0f, 0.0f}
+            {0.0f, 1.0f, 0.0f}
         );
-        pointLight.transform.translation = glm::vec3(rotateLight * glm::vec4(-1.0f, -1.0f, -1.0f, 1.0f));
+        pointLight.transform.translation = glm::vec3(rotateLight * glm::vec4(-1.0f, 1.0f, -1.0f, 1.0f));
         gameObjects.emplace(pointLight.getId(), std::move(pointLight));
     }
     std::cout << "Point lights created: " << pointLightColors.size() << std::endl;
 
-    // std::shared_ptr<VoxModel> texturedCubeModel = VoxModel::createModelFromFile(device, "models/textured_cube.obj");
-    // std::cout << "Model created: textured_cube.obj" << std::endl;
-    // std::cout << "  Vertex count: " << texturedCubeModel->getVertexCount() << std::endl;
-    // std::cout << "  Index count: " << texturedCubeModel->getIndexCount() << std::endl;
-    // VoxGameObject texturedCube = VoxGameObject::createGameObject();
-    // texturedCube.model = texturedCubeModel;
-    // texturedCube.texture = textures["block_texture_atlas"].get();
-    // texturedCube.color = {1.0f, 1.0f, 1.0f};
-    // texturedCube.transform.translation = {0.0f, -0.5f, 0.0f};
-    // texturedCube.transform.scale = glm::vec3{0.1f};
-    // gameObjects.emplace(texturedCube.getId(), std::move(texturedCube));
+    std::shared_ptr<VoxModel> texturedCubeModel = VoxModel::createModelFromFile(device, "models/textured_cube.obj");
+    std::cout << "Model created: textured_cube.obj" << std::endl;
+    std::cout << "  Vertex count: " << texturedCubeModel->getVertexCount() << std::endl;
+    std::cout << "  Index count: " << texturedCubeModel->getIndexCount() << std::endl;
+    VoxGameObject texturedCube = VoxGameObject::createGameObject();
+    texturedCube.model = texturedCubeModel;
+    texturedCube.texture = textures["block_texture_atlas"].get();
+    texturedCube.color = {1.0f, 1.0f, 1.0f};
+    texturedCube.transform.translation = {0.0f, -0.5f, 0.0f};
+    // No need to rotate, cube mesh and textures are already right handed
+    texturedCube.transform.scale = glm::vec3{0.1f};
+    gameObjects.emplace(texturedCube.getId(), std::move(texturedCube));
 }
 
 } // namespace vox

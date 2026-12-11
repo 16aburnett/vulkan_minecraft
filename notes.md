@@ -183,3 +183,11 @@ class World {
 };
 
 ```
+
+# Lighting
+
+- note: when we get to lighting, retain multiple ways to light the world so we can easily switch between them
+    - a light level lighting system
+    - a smooth lighting light-level system (interpolates across block face)
+    - a normal 3D model lighting system with shadows
+    - ray tracing lighting system ;)
